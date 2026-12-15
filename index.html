@@ -490,7 +490,10 @@
 
   // ========== API ==========
   async function fetchDay(dateStr) {
-    const url = `https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices?date=${dateStr}&market=DayAhead&deliveryArea=${AREA}&currency=EUR`;
+    const PROXY = 'https://ego.niraj-kakodkar.workers.dev';
+
+    async function fetchDay(dateStr) {
+    const url = `${PROXY}?date=${dateStr}&area=${AREA}`;
     const res = await fetch(url);
     if (res.status === 204) return [];
     if (!res.ok) throw new Error('HTTP ' + res.status);
