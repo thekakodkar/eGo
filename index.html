@@ -59,26 +59,15 @@
       justify-content: space-between;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      flex-direction: column;
-    }
+    .brand { display: flex; flex-direction: column; }
     .brand-name {
       font-size: 1.35rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--blue);
     }
-    .brand-tag {
-      font-size: 0.72rem;
-      color: var(--muted);
-      margin-top: 1px;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
+    .brand-tag { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
+    .controls { display: flex; gap: 8px; align-items: center; }
     .btn-icon {
       background: var(--bg);
       border: 1px solid var(--border);
@@ -92,14 +81,7 @@
       align-items: center;
       justify-content: center;
     }
-    .btn-icon:active { transform: scale(0.96); }
-    .lang-btn {
-      font-size: 0.8rem;
-      font-weight: 600;
-      padding: 0 10px;
-      width: auto;
-      min-width: 36px;
-    }
+    .lang-btn { font-size: 0.8rem; font-weight: 600; padding: 0 10px; width: auto; min-width: 36px; }
     .status-line {
       font-size: 0.75rem;
       color: var(--muted);
@@ -122,14 +104,10 @@
       border-bottom: 3px solid transparent;
       user-select: none;
     }
-    .tab.active {
-      color: var(--blue);
-      border-bottom-color: var(--blue);
-    }
+    .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
     .content { padding: 16px; max-width: 640px; margin: 0 auto; }
     .hidden { display: none !important; }
 
-    /* Alert */
     .alert {
       display: none;
       background: rgba(22, 163, 74, 0.12);
@@ -142,12 +120,9 @@
       margin-bottom: 14px;
       border-radius: var(--radius);
     }
-    [data-theme="dark"] .alert {
-      background: rgba(34, 197, 94, 0.15);
-    }
+    [data-theme="dark"] .alert { background: rgba(34, 197, 94, 0.15); }
     .alert.show { display: block; }
 
-    /* Cards */
     .card {
       background: var(--card);
       border-radius: var(--radius);
@@ -177,19 +152,9 @@
     [data-theme="dark"] .rec-green { background: rgba(34,197,94,0.15); }
     [data-theme="dark"] .rec-yellow { background: rgba(234,179,8,0.15); }
     [data-theme="dark"] .rec-red { background: rgba(239,68,68,0.15); }
-    .meta {
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .thresholds {
-      text-align: center;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-top: 10px;
-    }
+    .meta { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
+    .thresholds { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
 
-    /* Chart */
     .chart-wrap {
       background: var(--card);
       border: 1px solid var(--border);
@@ -209,18 +174,12 @@
     }
     .dot {
       display: inline-block;
-      width: 9px;
-      height: 9px;
+      width: 9px; height: 9px;
       border-radius: 50%;
       margin-right: 4px;
       vertical-align: middle;
     }
-
-    .section-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      margin-bottom: 8px;
-    }
+    .section-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; }
     .list {
       background: var(--card);
       border: 1px solid var(--border);
@@ -267,27 +226,6 @@
       color: var(--muted);
       padding: 20px 16px 30px;
     }
-    footer a { color: var(--blue); text-decoration: none; }
-
-    /* Settings row */
-    .settings-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
-    .settings-row label { display: flex; align-items: center; gap: 6px; }
-    .settings-row input {
-      width: 52px;
-      padding: 4px 6px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 0.85rem;
-    }
   </style>
 </head>
 <body data-theme="light">
@@ -315,12 +253,10 @@
 <div class="content">
   <div id="alert" class="alert" data-i18n="alert_cheap">✅ Use electricity now – price is low!</div>
 
-  <!-- NOW -->
   <div id="panel-now">
     <div id="now-content" class="loading" data-i18n="loading">Loading prices…</div>
   </div>
 
-  <!-- TODAY -->
   <div id="panel-today" class="hidden">
     <div class="chart-wrap"><canvas id="chart-today"></canvas></div>
     <div class="legend">
@@ -332,9 +268,8 @@
     <div id="cheap-list" class="list"></div>
   </div>
 
-  <!-- BEST TIMES (historical pattern) -->
   <div id="panel-best" class="hidden">
-    <div class="tip" id="best-tip">
+    <div class="tip">
       <strong data-i18n="tip_title">Tip:</strong>
       <span data-i18n="tip_text"> Based on recent days – schedule laundry, EV charging and dishwasher in the cheapest hours.</span>
     </div>
@@ -343,7 +278,7 @@
     <div class="section-title" data-i18n="best_hours">Typically cheapest hours</div>
     <div id="best-list" class="list"></div>
     <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;text-align:center" data-i18n="hist_note">
-      Based on the last 14 days · pattern, not a guarantee
+      Based on the last 7 days · pattern, not a guarantee
     </p>
   </div>
 </div>
@@ -354,20 +289,19 @@
 </footer>
 
 <script>
-  // ========== CONFIG ==========
+  // ========== YOUR PROXY ==========
+  const PROXY = 'https://ego.niraj-kakodkar.workers.dev';
   const AREA = 'FI';
-  const GREEN_MAX_DEFAULT = 6.0;   // snt/kWh
-  const YELLOW_MAX_DEFAULT = 12.0;
+  const GREEN_MAX = 6.0;
+  const YELLOW_MAX = 12.0;
   const REFRESH_MS = 3 * 60 * 1000;
-  const HISTORY_DAYS = 14;
+  const HISTORY_DAYS = 7;
 
   // ========== i18n ==========
   const I18N = {
     en: {
       tagline: 'Smart electricity timing',
-      tab_now: 'Now',
-      tab_today: 'Today',
-      tab_best: 'Best times',
+      tab_now: 'Now', tab_today: 'Today', tab_best: 'Best times',
       loading: 'Loading prices…',
       alert_cheap: '✅ Use electricity now – price is low!',
       current_price: 'Current price',
@@ -376,27 +310,23 @@
       avoid: '🛑 Avoid if possible',
       period: 'Period',
       thresholds: 'Green ≤ {g} snt · Yellow ≤ {y} snt',
-      cheap: 'Cheap',
-      medium: 'Medium',
-      expensive: 'Expensive',
+      cheap: 'Cheap', medium: 'Medium', expensive: 'Expensive',
       cheapest_upcoming: 'Cheapest upcoming slots',
       tip_title: 'Tip:',
       tip_text: ' Based on recent days – schedule laundry, EV charging and dishwasher in the cheapest hours.',
       avg_by_hour: 'Average price by hour of day',
       best_hours: 'Typically cheapest hours',
-      hist_note: 'Based on the last 14 days · pattern, not a guarantee',
+      hist_note: 'Based on the last 7 days · pattern, not a guarantee',
       footer: 'Data: Nord Pool · Finland (FI) · Prices without VAT',
       updated: 'Updated',
       error: 'Could not load prices. Try again shortly.',
       no_upcoming: 'No upcoming slots',
       snt: 'snt / kWh',
-      hour: 'Hour'
+      loading_history: 'Loading history…'
     },
     fi: {
       tagline: 'Älykäs sähkön ajoitus',
-      tab_now: 'Nyt',
-      tab_today: 'Tänään',
-      tab_best: 'Parhaat ajat',
+      tab_now: 'Nyt', tab_today: 'Tänään', tab_best: 'Parhaat ajat',
       loading: 'Ladataan hintoja…',
       alert_cheap: '✅ Käytä sähköä nyt – hinta on edullinen!',
       current_price: 'Nykyinen hinta',
@@ -405,38 +335,30 @@
       avoid: '🛑 Vältä jos mahdollista',
       period: 'Jakso',
       thresholds: 'Vihreä ≤ {g} snt · Keltainen ≤ {y} snt',
-      cheap: 'Halpa',
-      medium: 'Keskitaso',
-      expensive: 'Kallis',
+      cheap: 'Halpa', medium: 'Keskitaso', expensive: 'Kallis',
       cheapest_upcoming: 'Edullisimmat tulevat jaksot',
       tip_title: 'Vinkki:',
       tip_text: ' Viime päivien perusteella – ajoita pyykinpesu, sähköauton lataus ja astianpesukone halvimmille tunneille.',
       avg_by_hour: 'Keskihinta kellonajan mukaan',
       best_hours: 'Tyypillisesti edullisimmat tunnit',
-      hist_note: 'Perustuu viimeiseen 14 päivään · suuntaa-antava',
+      hist_note: 'Perustuu viimeiseen 7 päivään · suuntaa-antava',
       footer: 'Data: Nord Pool · Suomi (FI) · Hinnat ilman ALV:ta',
       updated: 'Päivitetty',
       error: 'Hintoja ei saatu haettua. Yritä hetken kuluttua uudelleen.',
       no_upcoming: 'Ei tulevia jaksoja',
       snt: 'snt / kWh',
-      hour: 'Tunti'
+      loading_history: 'Ladataan historiaa…'
     }
   };
 
   let lang = localStorage.getItem('ego-lang') || 'en';
   let theme = localStorage.getItem('ego-theme') || 'light';
-  let greenMax = GREEN_MAX_DEFAULT;
-  let yellowMax = YELLOW_MAX_DEFAULT;
-
   let pricesToday = [];
-  let hourAverages = []; // [{hour, avgSnt, count}]
+  let hourAverages = [];
   let chartToday = null;
   let chartBest = null;
 
-  // ========== HELPERS ==========
-  function t(key) {
-    return I18N[lang][key] || I18N.en[key] || key;
-  }
+  function t(key) { return I18N[lang][key] || I18N.en[key] || key; }
 
   function applyI18n() {
     document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -457,8 +379,8 @@
   function toSnt(eur) { return eur / 10; }
 
   function getColor(snt) {
-    if (snt <= greenMax) return 'green';
-    if (snt <= yellowMax) return 'yellow';
+    if (snt <= GREEN_MAX) return 'green';
+    if (snt <= YELLOW_MAX) return 'yellow';
     return 'red';
   }
 
@@ -479,20 +401,15 @@
     return String(h).padStart(2, '0') + ':00';
   }
 
-  // CET delivery date string
   function cetDate(offset = 0) {
     const now = new Date();
-    // Approximate CET (UTC+1 winter)
     const cet = new Date(now.getTime() + (now.getTimezoneOffset() + 60) * 60000);
     cet.setDate(cet.getDate() + offset);
     return cet.toISOString().slice(0, 10);
   }
 
-  // ========== API ==========
+  // ========== API via your Worker ==========
   async function fetchDay(dateStr) {
-    const PROXY = 'https://ego.niraj-kakodkar.workers.dev';
-
-    async function fetchDay(dateStr) {
     const url = `${PROXY}?date=${dateStr}&area=${AREA}`;
     const res = await fetch(url);
     if (res.status === 204) return [];
@@ -501,33 +418,52 @@
     return data.multiAreaEntries || [];
   }
 
-  async function loadAll() {
+  // ========== FAST LOAD: today first, history later ==========
+  async function loadToday() {
     const status = document.getElementById('status');
     status.textContent = t('loading');
 
     try {
-      // Today
-      const todayEntries = await fetchDay(cetDate(0));
-      if (!todayEntries.length) throw new Error('No data');
+      const entries = await fetchDay(cetDate(0));
+      if (!entries.length) throw new Error('No data');
 
-      pricesToday = todayEntries.map(e => ({
+      pricesToday = entries.map(e => ({
         start: e.deliveryStart,
         end: e.deliveryEnd,
         snt: toSnt(e.entryPerArea[AREA])
       }));
 
-      // Historical (last HISTORY_DAYS) – parallel with limit
-      const histPromises = [];
-      for (let i = 1; i <= HISTORY_DAYS; i++) {
-        histPromises.push(fetchDay(cetDate(-i)).catch(() => []));
-      }
-      const histDays = await Promise.all(histPromises);
+      const now = new Date();
+      status.textContent = `${t('updated')} ${now.toLocaleTimeString(lang === 'fi' ? 'fi-FI' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 
-      // Aggregate by hour of day (Helsinki time)
+      renderNow();
+      renderToday();
+
+      // Load history in background (does not block UI)
+      loadHistory();
+    } catch (err) {
+      console.error(err);
+      status.textContent = t('error');
+      document.getElementById('now-content').innerHTML =
+        `<div class="error">${t('error')}</div>`;
+    }
+  }
+
+  async function loadHistory() {
+    const status = document.getElementById('status');
+    const prev = status.textContent;
+    status.textContent = t('loading_history');
+
+    try {
+      const promises = [];
+      for (let i = 1; i <= HISTORY_DAYS; i++) {
+        promises.push(fetchDay(cetDate(-i)).catch(() => []));
+      }
+      const days = await Promise.all(promises);
+
       const buckets = Array.from({ length: 24 }, () => []);
-      histDays.flat().forEach(e => {
+      days.flat().forEach(e => {
         const d = new Date(e.deliveryStart);
-        // Helsinki hour
         const h = parseInt(d.toLocaleString('en-GB', {
           hour: 'numeric', hour12: false, timeZone: 'Europe/Helsinki'
         }), 10);
@@ -541,17 +477,11 @@
         count: arr.length
       })).filter(x => x.avgSnt !== null);
 
-      const now = new Date();
-      status.textContent = `${t('updated')} ${now.toLocaleTimeString(lang === 'fi' ? 'fi-FI' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}`;
-
-      renderNow();
-      renderToday();
       renderBest();
-    } catch (err) {
-      console.error(err);
-      status.textContent = t('error');
-      document.getElementById('now-content').innerHTML =
-        `<div class="error">${t('error')}</div>`;
+      status.textContent = prev;
+    } catch (e) {
+      console.error(e);
+      status.textContent = prev;
     }
   }
 
@@ -575,11 +505,9 @@
         <div class="price-big" style="color:var(--${color})">${snt.toFixed(1)}</div>
         <div class="unit">${t('snt')}</div>
         <div class="rec ${rec.cls}">${rec.text}</div>
-        <div class="meta">
-          ${t('period')}: ${fmtTime(cur.start)} – ${fmtTime(cur.end)}
-        </div>
+        <div class="meta">${t('period')}: ${fmtTime(cur.start)} – ${fmtTime(cur.end)}</div>
       </div>
-      <div class="thresholds">${t('thresholds').replace('{g}', greenMax.toFixed(1)).replace('{y}', yellowMax.toFixed(1))}</div>
+      <div class="thresholds">${t('thresholds').replace('{g}', GREEN_MAX.toFixed(1)).replace('{y}', YELLOW_MAX.toFixed(1))}</div>
     `;
   }
 
@@ -623,7 +551,6 @@
       }
     });
 
-    // Upcoming cheapest
     const now = new Date();
     const future = pricesToday
       .filter(p => new Date(p.end) > now)
@@ -653,8 +580,6 @@
     const isDark = theme === 'dark';
     const tick = isDark ? '#94a3b8' : '#64748b';
     const grid = isDark ? '#334155' : '#e2e8f0';
-
-    // Sort by hour for chart
     const sorted = [...hourAverages].sort((a, b) => a.hour - b.hour);
 
     chartBest = new Chart(ctx, {
@@ -676,11 +601,7 @@
         maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: c => c.raw.toFixed(1) + ' snt/kWh (avg)'
-            }
-          }
+          tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh (avg)' } }
         },
         scales: {
           x: { ticks: { color: tick, maxTicksLimit: 12 }, grid: { display: false } },
@@ -693,7 +614,6 @@
       }
     });
 
-    // Top 6 cheapest hours on average
     const best = [...hourAverages].sort((a, b) => a.avgSnt - b.avgSnt).slice(0, 6);
     document.getElementById('best-list').innerHTML = best.map(x => {
       const c = getColor(x.avgSnt);
@@ -704,7 +624,7 @@
     }).join('');
   }
 
-  // ========== UI EVENTS ==========
+  // ========== EVENTS ==========
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -720,11 +640,10 @@
     lang = lang === 'en' ? 'fi' : 'en';
     localStorage.setItem('ego-lang', lang);
     applyI18n();
-    // Re-render text that is built in JS
     if (pricesToday.length) {
       renderNow();
       renderToday();
-      renderBest();
+      if (hourAverages.length) renderBest();
     }
   });
 
@@ -732,18 +651,17 @@
     theme = theme === 'light' ? 'dark' : 'light';
     localStorage.setItem('ego-theme', theme);
     applyTheme();
-    // Charts need redraw for colours
     if (pricesToday.length) {
       renderToday();
-      renderBest();
+      if (hourAverages.length) renderBest();
     }
   });
 
   // ========== START ==========
   applyTheme();
   applyI18n();
-  loadAll();
-  setInterval(loadAll, REFRESH_MS);
+  loadToday();
+  setInterval(loadToday, REFRESH_MS);
 </script>
 </body>
 </html>
