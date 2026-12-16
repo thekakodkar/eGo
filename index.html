@@ -229,7 +229,7 @@
       cheap: 'Cheap', medium: 'Medium', expensive: 'Expensive',
       best_4h_title: 'Best 4 hours to charge',
       next_slots: 'Cheapest upcoming slots',
-      hourly_24: 'Next 24 hours (hourly avg)',
+      hourly_24: 'Next 24 hours (today + tomorrow)',
       tip_title: 'Tip:',
       tip_text: ' Based on recent days – schedule charging, laundry and dishwasher in the cheapest hours.',
       avg_by_hour: 'Average price by hour of day',
@@ -252,7 +252,7 @@
       cheap: 'Halpa', medium: 'Keskitaso', expensive: 'Kallis',
       best_4h_title: 'Parhaat 4 tuntia lataukseen',
       next_slots: 'Edullisimmat tulevat jaksot',
-      hourly_24: 'Seuraavat 24 tuntia (tuntikeskiarvo)',
+      hourly_24: 'Seuraavat 24 tuntia (tänään + huomenna)',
       tip_title: 'Vinkki:',
       tip_text: ' Viime päivien perusteella – ajoita lataus, pyykinpesu ja astianpesukone halvimmille tunneille.',
       avg_by_hour: 'Keskihinta kellonajan mukaan',
@@ -466,56 +466,64 @@
 
   function render24h() {
     const now = new Date();
-    // Take enough slots to cover next 24 hours (96 x 15min)
     const future = allPrices.filter(p => new Date(p.end) > now).slice(0, 96);
 
-    // Build ordered hourly averages for next 24h
-    const hourBuckets = []; // [{label, startIso, avgSnt, count}]
-    const seen = new Map();
-
-    future.forEach(p => {
-      const d = new Date(p.start);
-      // Helsinki local hour key: YYYY-MM-DD HH
-      const parts = d.toLocaleString('en-GB', {
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', hour12: false, timeZone: 'Europe/Helsinki'
-      });
-      // parts like "16/12/2026, 15"
-      const key = parts;
-      if (!seen.has(key)) {
-        seen.set(key, { label: null, startIso: p.start, sum: 0, count: 0, hourNum: null });
-      }
-      const b = seen.get(key);
-      b.sum += p.snt;
-      b.count += 1;
-      b.hourNum = parseInt(d.toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Helsinki' }), 10);
-    });
-
-    // Preserve time order
+    // Aggregate to hours in Europe/Helsinki, keep chronological order
     const ordered = [];
-    const used = new Set();
+    const seen = new Set();
+
     future.forEach(p => {
       const d = new Date(p.start);
-      const key = d.toLocaleString('en-GB', {
+      const key = d.toLocaleString('sv-SE', {
+        timeZone: 'Europe/Helsinki',
         year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', hour12: false, timeZone: 'Europe/Helsinki'
+        hour: '2-digit', hour12: false
+      }); // e.g. 2026-12-16 16
+      if (seen.has(key)) {
+        const last = ordered[ordered.length - 1];
+        if (last && last.key === key) {
+          last.sum += p.snt;
+          last.count += 1;
+        }
+        return;
+      }
+      seen.add(key);
+      const hourNum = parseInt(d.toLocaleString('en-GB', {
+        timeZone: 'Europe/Helsinki', hour: 'numeric', hour12: false
+      }), 10);
+      const dayLabel = d.toLocaleDateString(lang === 'fi' ? 'fi-FI' : 'en-GB', {
+        timeZone: 'Europe/Helsinki', weekday: 'short', day: 'numeric', month: 'short'
       });
-      if (used.has(key)) return;
-      used.add(key);
-      const b = seen.get(key);
-      const h = b.hourNum;
-      const nextH = (h + 1) % 24;
       ordered.push({
-        label: String(h).padStart(2, '0') + ':00',
-        range: String(h).padStart(2, '0') + ':00 – ' + String(nextH).padStart(2, '0') + ':00',
-        avgSnt: b.sum / b.count,
-        startIso: b.startIso
+        key,
+        hourNum,
+        dayLabel,
+        label: String(hourNum).padStart(2, '0') + ':00',
+        sum: p.snt,
+        count: 1,
+        startIso: p.start
       });
     });
 
-    const hours24 = ordered.slice(0, 24);
+    const hours24 = ordered.slice(0, 24).map(h => ({
+      ...h,
+      avgSnt: h.sum / h.count,
+      range: String(h.hourNum).padStart(2, '0') + ':00 – ' +
+             String((h.hourNum + 1) % 24).padStart(2, '0') + ':00',
+      // short axis label: show weekday when day changes
+      axisLabel: h.label
+    }));
 
-    // Chart – exactly up to 24 hourly bars
+    // Mark day changes on axis labels
+    let prevDay = null;
+    hours24.forEach(h => {
+      const dayKey = h.key.slice(0, 10);
+      if (prevDay && dayKey !== prevDay) {
+        h.axisLabel = h.dayLabel.split(' ')[0] + ' ' + h.label; // e.g. "Thu 00:00"
+      }
+      prevDay = dayKey;
+    });
+
     const ctx = document.getElementById('chart-today').getContext('2d');
     if (chartToday) chartToday.destroy();
     const isDark = theme === 'dark';
@@ -530,14 +538,14 @@
     chartToday = new Chart(ctx, {
       type: 'line',
       data: {
-        labels: hours24.map(h => h.label),
+        labels: hours24.map(h => h.axisLabel),
         datasets: [{
           data: hours24.map(h => h.avgSnt),
           borderColor: '#2563eb',
           backgroundColor: 'rgba(37, 99, 235, 0.12)',
           borderWidth: 2.5,
           fill: true,
-          tension: 0.3,
+          tension: 0.25,
           pointRadius: 4,
           pointHoverRadius: 6,
           pointBackgroundColor: pointColors,
@@ -555,7 +563,8 @@
             callbacks: {
               title: items => {
                 const i = items[0].dataIndex;
-                return hours24[i] ? hours24[i].range : '';
+                const h = hours24[i];
+                return h ? (h.dayLabel + ' · ' + h.range) : '';
               },
               label: c => c.raw.toFixed(1) + ' snt/kWh'
             }
@@ -565,10 +574,11 @@
           x: {
             ticks: {
               color: tick,
-              maxRotation: 0,
+              maxRotation: 45,
+              minRotation: 0,
               autoSkip: true,
               maxTicksLimit: 12,
-              font: { size: 11 }
+              font: { size: 10 }
             },
             grid: { display: false }
           },
@@ -582,14 +592,24 @@
       }
     });
 
-    // List
-    document.getElementById('hourly-list').innerHTML = hours24.map(h => {
+    // List with day headers when date changes
+    let listHtml = '';
+    let lastDay = null;
+    hours24.forEach(h => {
+      const dayKey = h.key.slice(0, 10);
+      if (dayKey !== lastDay) {
+        listHtml += `<div class="list-item" style="background:var(--bg);font-weight:600;color:var(--muted);font-size:0.8rem">
+          <span>${h.dayLabel}</span><span></span>
+        </div>`;
+        lastDay = dayKey;
+      }
       const c = getColor(h.avgSnt);
-      return `<div class="list-item ${c}">
+      listHtml += `<div class="list-item ${c}">
         <span class="time">${h.range}</span>
         <span class="val">${h.avgSnt.toFixed(1)} snt</span>
       </div>`;
-    }).join('');
+    });
+    document.getElementById('hourly-list').innerHTML = listHtml;
   }
 
   function renderBest() {
