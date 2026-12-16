@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#f8fafc" />
-  <meta name="description" content="eGo – Smart electricity timing for students and households. See when power is cheap and save money." />
+  <meta name="description" content="eGo – Smart electricity timing for students and households in Finland." />
   <title>eGo – Smart electricity timing</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
@@ -29,7 +29,7 @@
       padding: 12px 16px; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow);
     }
     .header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .brand-name { font-size: 1.35rem; font-weight: 700; color: var(--blue); letter-spacing: -0.02em; }
+    .brand-name { font-size: 1.35rem; font-weight: 700; color: var(--blue); }
     .brand-tag { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
     .controls { display: flex; gap: 8px; }
     .btn-icon {
@@ -41,13 +41,12 @@
     .status-line { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: center; }
     .tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--border); }
     .tab {
-      flex: 1; text-align: center; padding: 12px 4px; font-size: 0.88rem; font-weight: 500;
+      flex: 1; text-align: center; padding: 11px 2px; font-size: 0.82rem; font-weight: 500;
       color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; user-select: none;
     }
     .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
     .content { padding: 16px; max-width: 640px; margin: 0 auto; }
     .hidden { display: none !important; }
-
     .alert {
       display: none; background: rgba(22,163,74,0.12); border: 1px solid var(--green);
       color: var(--green); text-align: center; padding: 12px 14px; font-size: 1.05rem;
@@ -55,16 +54,15 @@
     }
     [data-theme="dark"] .alert { background: rgba(34,197,94,0.15); }
     .alert.show { display: block; }
-
     .card {
       background: var(--card); border-radius: var(--radius); border: 1px solid var(--border);
-      box-shadow: var(--shadow); padding: 20px 16px; margin-bottom: 14px;
+      box-shadow: var(--shadow); padding: 18px 16px; margin-bottom: 14px;
     }
-    .price-big { font-size: 3.2rem; font-weight: 700; line-height: 1; margin: 8px 0 2px; }
+    .price-big { font-size: 3.1rem; font-weight: 700; line-height: 1; margin: 8px 0 2px; }
     .unit { color: var(--muted); font-size: 1rem; }
     .rec {
-      display: inline-block; margin-top: 14px; padding: 9px 18px; border-radius: 10px;
-      font-size: 1.1rem; font-weight: 600;
+      display: inline-block; margin-top: 12px; padding: 9px 18px; border-radius: 10px;
+      font-size: 1.05rem; font-weight: 600;
     }
     .rec-green { background: rgba(22,163,74,0.12); color: var(--green); }
     .rec-yellow { background: rgba(202,138,4,0.12); color: var(--yellow); }
@@ -72,32 +70,59 @@
     [data-theme="dark"] .rec-green { background: rgba(34,197,94,0.15); }
     [data-theme="dark"] .rec-yellow { background: rgba(234,179,8,0.15); }
     [data-theme="dark"] .rec-red { background: rgba(239,68,68,0.15); }
-    .meta { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
-    .thresholds { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
-
+    .meta { margin-top: 10px; font-size: 0.85rem; color: var(--muted); }
+    .thresholds { text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+    .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .summary-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; text-align: center; box-shadow: var(--shadow);
+    }
+    .summary-card .label { font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; }
+    .summary-card .value { font-size: 1.15rem; font-weight: 700; }
+    .summary-card .sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .weather-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 14px; margin-bottom: 14px; box-shadow: var(--shadow); font-size: 0.9rem;
+    }
+    .weather-tip { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
     .charge-box {
       background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(22,163,74,0.08));
-      border: 1px solid var(--blue);
-      border-radius: var(--radius);
-      padding: 16px;
-      margin-bottom: 16px;
-      text-align: center;
+      border: 1px solid var(--blue); border-radius: var(--radius);
+      padding: 16px; margin-bottom: 14px; text-align: center;
     }
     [data-theme="dark"] .charge-box {
       background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(34,197,94,0.1));
     }
-    .charge-title { font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
-    .charge-window { font-size: 1.35rem; font-weight: 700; color: var(--blue); margin: 4px 0; }
-    .charge-avg { font-size: 1.1rem; font-weight: 600; color: var(--green); }
-    .charge-save { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
-
+    .charge-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 4px; }
+    .charge-window { font-size: 1.3rem; font-weight: 700; color: var(--blue); margin: 4px 0; }
+    .charge-avg { font-size: 1.05rem; font-weight: 600; color: var(--green); }
+    .charge-cost { font-size: 0.95rem; margin-top: 6px; font-weight: 600; }
+    .charge-save { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
+    .ctrl-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .ctrl-label { font-size: 0.85rem; color: var(--muted); width: 100%; margin-bottom: 2px; }
+    .seg {
+      display: flex; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 10px; overflow: hidden;
+    }
+    .seg button {
+      border: none; background: transparent; color: var(--text); padding: 8px 12px;
+      font-size: 0.85rem; cursor: pointer; font-weight: 500;
+    }
+    .seg button.active { background: var(--blue); color: #fff; }
+    .field { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+    .field input, .field select {
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      border-radius: 8px; padding: 7px 10px; font-size: 0.9rem; width: 88px;
+    }
+    .field select { width: auto; }
     .chart-wrap {
       background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 12px; height: 280px; margin-bottom: 12px; box-shadow: var(--shadow);
+      padding: 12px; height: 300px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
     .legend {
       display: flex; justify-content: center; gap: 14px; font-size: 0.8rem;
-      color: var(--muted); margin-bottom: 16px;
+      color: var(--muted); margin-bottom: 14px;
     }
     .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
     .section-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; }
@@ -107,7 +132,7 @@
     }
     .list-item {
       display: flex; justify-content: space-between; align-items: center;
-      padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 0.92rem;
+      padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 0.9rem;
     }
     .list-item:last-child { border-bottom: none; }
     .list-item .time { color: var(--muted); }
@@ -115,17 +140,18 @@
     .list-item.green .val { color: var(--green); }
     .list-item.yellow .val { color: var(--yellow); }
     .list-item.red .val { color: var(--red); }
-    .list-item.highlight {
-      background: rgba(37,99,235,0.08);
-      border-left: 3px solid var(--blue);
-    }
+    .list-item.highlight { background: rgba(37,99,235,0.08); border-left: 3px solid var(--blue); }
     [data-theme="dark"] .list-item.highlight { background: rgba(59,130,246,0.12); }
-
     .tip {
       background: var(--blue-soft); color: var(--text); border-radius: var(--radius);
       padding: 12px 14px; font-size: 0.88rem; margin-bottom: 14px; border: 1px solid var(--border);
     }
     .tip strong { color: var(--blue); }
+    .btn-notify {
+      width: 100%; padding: 11px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.9rem; font-weight: 500; cursor: pointer;
+    }
+    .btn-notify.on { border-color: var(--green); color: var(--green); }
     .loading, .error { text-align: center; padding: 40px 16px; color: var(--muted); }
     .error { color: var(--red); }
     footer { text-align: center; font-size: 0.72rem; color: var(--muted); padding: 20px 16px 30px; }
@@ -151,54 +177,102 @@
   <div class="tab active" data-tab="now" data-i18n="tab_now">Now</div>
   <div class="tab" data-tab="charge" data-i18n="tab_charge">Charge</div>
   <div class="tab" data-tab="today" data-i18n="tab_today">24h</div>
-  <div class="tab" data-tab="best" data-i18n="tab_best">Best times</div>
+  <div class="tab" data-tab="best" data-i18n="tab_best">Best</div>
+  <div class="tab" data-tab="settings" data-i18n="tab_settings">Settings</div>
 </div>
 
 <div class="content">
   <div id="alert" class="alert" data-i18n="alert_cheap">✅ Use electricity now – price is low!</div>
 
-  <!-- NOW -->
   <div id="panel-now">
+    <div id="summary" class="summary-grid"></div>
+    <div id="weather" class="weather-row" style="display:none"></div>
     <div id="now-content" class="loading" data-i18n="loading">Loading prices…</div>
   </div>
 
-  <!-- CHARGE – best 4 hours -->
   <div id="panel-charge" class="hidden">
+    <div class="card">
+      <div class="ctrl-label" data-i18n="duration">Charge duration</div>
+      <div class="ctrl-row">
+        <div class="seg" id="dur-seg">
+          <button data-h="2">2h</button>
+          <button data-h="4" class="active">4h</button>
+          <button data-h="6">6h</button>
+          <button data-h="8">8h</button>
+        </div>
+      </div>
+      <div class="ctrl-row">
+        <div class="field">
+          <span data-i18n="done_by">Done by</span>
+          <select id="done-by">
+            <option value="">—</option>
+            <option value="6">06:00</option>
+            <option value="7" selected>07:00</option>
+            <option value="8">08:00</option>
+            <option value="9">09:00</option>
+            <option value="12">12:00</option>
+            <option value="18">18:00</option>
+          </select>
+        </div>
+        <div class="field">
+          <span data-i18n="battery">Battery</span>
+          <input type="number" id="kwh" value="40" min="1" max="120" step="1" />
+          <span>kWh</span>
+        </div>
+      </div>
+    </div>
     <div id="charge-box" class="charge-box">
-      <div class="charge-title" data-i18n="best_4h_title">Best 4 hours to charge</div>
+      <div class="charge-title" data-i18n="best_window">Best window to charge</div>
       <div class="charge-window" id="charge-window">–</div>
       <div class="charge-avg" id="charge-avg">–</div>
+      <div class="charge-cost" id="charge-cost"></div>
       <div class="charge-save" id="charge-save"></div>
     </div>
-    <div class="section-title" data-i18n="next_slots">Next cheap slots</div>
+    <div class="section-title" data-i18n="next_slots">Cheapest upcoming slots</div>
     <div id="charge-list" class="list"></div>
   </div>
 
-  <!-- 24h -->
   <div id="panel-today" class="hidden">
-    <div class="chart-wrap" style="height:300px"><canvas id="chart-today"></canvas></div>
+    <div class="chart-wrap"><canvas id="chart-today"></canvas></div>
     <div class="legend">
       <span><span class="dot" style="background:var(--green)"></span><span data-i18n="cheap">Cheap</span></span>
       <span><span class="dot" style="background:var(--yellow)"></span><span data-i18n="medium">Medium</span></span>
       <span><span class="dot" style="background:var(--red)"></span><span data-i18n="expensive">Expensive</span></span>
     </div>
-    <div class="section-title" data-i18n="hourly_24">Next 24 hours (hourly avg)</div>
+    <div class="section-title" data-i18n="hourly_24">Next 24 hours (today + tomorrow)</div>
     <div id="hourly-list" class="list"></div>
   </div>
 
-  <!-- BEST TIMES (history) -->
   <div id="panel-best" class="hidden">
     <div class="tip">
       <strong data-i18n="tip_title">Tip:</strong>
-      <span data-i18n="tip_text"> Based on recent days – schedule charging, laundry and dishwasher in the cheapest hours.</span>
+      <span data-i18n="tip_text"> Based on recent days – schedule charging and appliances in the cheapest hours.</span>
     </div>
     <div class="section-title" data-i18n="avg_by_hour">Average price by hour of day</div>
     <div class="chart-wrap" style="height:260px"><canvas id="chart-best"></canvas></div>
     <div class="section-title" data-i18n="best_hours">Typically cheapest hours</div>
     <div id="best-list" class="list"></div>
-    <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;text-align:center" data-i18n="hist_note">
-      Based on the last 7 days · pattern, not a guarantee
-    </p>
+    <p style="font-size:0.78rem;color:var(--muted);margin-top:10px;text-align:center" data-i18n="hist_note">Based on the last 7 days · pattern, not a guarantee</p>
+  </div>
+
+  <div id="panel-settings" class="hidden">
+    <div class="card">
+      <div class="section-title" data-i18n="thresholds_title">Price thresholds (snt/kWh)</div>
+      <div class="ctrl-row">
+        <div class="field">
+          <span data-i18n="green_max">Green ≤</span>
+          <input type="number" id="set-green" value="6" min="1" max="30" step="0.5" />
+        </div>
+        <div class="field">
+          <span data-i18n="yellow_max">Yellow ≤</span>
+          <input type="number" id="set-yellow" value="12" min="2" max="50" step="0.5" />
+        </div>
+      </div>
+      <div class="section-title" style="margin-top:14px" data-i18n="notifications">Notifications</div>
+      <button class="btn-notify" id="btn-notify" data-i18n="enable_notify">Enable cheap-price alerts</button>
+      <p style="font-size:0.78rem;color:var(--muted);margin-top:8px" data-i18n="notify_help">Browser will notify when the price turns green (page can be in background).</p>
+    </div>
+    <p style="font-size:0.8rem;color:var(--muted);text-align:center;margin-top:12px" data-i18n="settings_saved">Settings are saved on this device.</p>
   </div>
 </div>
 
@@ -210,67 +284,83 @@
 <script>
   const PROXY = 'https://ego.niraj-kakodkar.workers.dev';
   const AREA = 'FI';
-  const GREEN_MAX = 6.0;
-  const YELLOW_MAX = 12.0;
   const REFRESH_MS = 3 * 60 * 1000;
   const HISTORY_DAYS = 7;
-  const CHARGE_HOURS = 4; // best consecutive hours for charging
+  const HELSINKI = { lat: 60.17, lon: 24.94 };
 
   const I18N = {
     en: {
       tagline: 'Smart electricity timing',
-      tab_now: 'Now', tab_charge: 'Charge', tab_today: '24h', tab_best: 'Best times',
-      loading: 'Loading prices…',
-      alert_cheap: '✅ Use electricity now – price is low!',
-      current_price: 'Current price',
-      use_now: '✅ Use electricity', use_if_needed: '⚠️ Use if needed', avoid: '🛑 Avoid if possible',
-      period: 'Period',
-      thresholds: 'Green ≤ {g} snt · Yellow ≤ {y} snt',
+      tab_now: 'Now', tab_charge: 'Charge', tab_today: '24h', tab_best: 'Best', tab_settings: 'Settings',
+      loading: 'Loading prices…', alert_cheap: '✅ Use electricity now – price is low!',
+      current_price: 'Current price', use_now: '✅ Use electricity', use_if_needed: '⚠️ Use if needed', avoid: '🛑 Avoid if possible',
+      period: 'Period', thresholds: 'Green ≤ {g} snt · Yellow ≤ {y} snt',
       cheap: 'Cheap', medium: 'Medium', expensive: 'Expensive',
-      best_4h_title: 'Best 4 hours to charge',
-      next_slots: 'Cheapest upcoming slots',
+      duration: 'Charge duration', done_by: 'Done by', battery: 'Battery',
+      best_window: 'Best window to charge', next_slots: 'Cheapest slots (sorted by time)',
       hourly_24: 'Next 24 hours (today + tomorrow)',
-      tip_title: 'Tip:',
-      tip_text: ' Based on recent days – schedule charging, laundry and dishwasher in the cheapest hours.',
-      avg_by_hour: 'Average price by hour of day',
-      best_hours: 'Typically cheapest hours',
-      hist_note: 'Based on the last 7 days · pattern, not a guarantee',
+      tip_title: 'Tip:', tip_text: ' These are average hours from the last week – not today\'s prices. Use Charge / 24h for actual times.',
+      avg_by_hour: 'Typical price by clock hour (last 7 days)', best_hours: 'Cheapest hours of the day (typical)',
+      hist_note: 'Not today’s prices — average pattern from the last 7 days',
       footer: 'Data: Nord Pool · Finland (FI) · Prices without VAT',
       updated: 'Updated', error: 'Could not load prices. Try again shortly.',
-      no_upcoming: 'No upcoming slots', snt: 'snt / kWh', loading_history: 'Loading history…',
-      avg_price: 'Avg', save_vs_now: 'Cheaper than now by'
+      no_upcoming: 'No upcoming slots', snt: 'snt / kWh',
+      tonight: 'Tonight', tomorrow: 'Tomorrow', avg: 'avg',
+      best_window_fail: 'No window found before deadline',
+      est_cost: 'Est. cost', save_vs_now: 'Cheaper than charging now by',
+      thresholds_title: 'Price thresholds (snt/kWh)', green_max: 'Green ≤', yellow_max: 'Yellow ≤',
+      notifications: 'Notifications', enable_notify: 'Enable cheap-price alerts', notify_on: 'Alerts enabled',
+      notify_help: 'Browser will notify when the price turns green (page can be in background).',
+      settings_saved: 'Settings are saved on this device.',
+      weather_tip_cold: 'Cold outside – good time to preheat cabin in a cheap window.',
+      weather_tip_mild: 'Mild weather – flexible loads can wait for the cheapest hours.',
+      notify_title: 'eGo – cheap electricity',
+      notify_body: 'Price is low now. Good time to charge or run appliances.'
     },
     fi: {
       tagline: 'Älykäs sähkön ajoitus',
-      tab_now: 'Nyt', tab_charge: 'Lataus', tab_today: '24h', tab_best: 'Parhaat ajat',
-      loading: 'Ladataan hintoja…',
-      alert_cheap: '✅ Käytä sähköä nyt – hinta on edullinen!',
-      current_price: 'Nykyinen hinta',
-      use_now: '✅ Käytä sähköä', use_if_needed: '⚠️ Käytä tarvittaessa', avoid: '🛑 Vältä jos mahdollista',
-      period: 'Jakso',
-      thresholds: 'Vihreä ≤ {g} snt · Keltainen ≤ {y} snt',
+      tab_now: 'Nyt', tab_charge: 'Lataus', tab_today: '24h', tab_best: 'Parhaat', tab_settings: 'Asetukset',
+      loading: 'Ladataan hintoja…', alert_cheap: '✅ Käytä sähköä nyt – hinta on edullinen!',
+      current_price: 'Nykyinen hinta', use_now: '✅ Käytä sähköä', use_if_needed: '⚠️ Käytä tarvittaessa', avoid: '🛑 Vältä jos mahdollista',
+      period: 'Jakso', thresholds: 'Vihreä ≤ {g} snt · Keltainen ≤ {y} snt',
       cheap: 'Halpa', medium: 'Keskitaso', expensive: 'Kallis',
-      best_4h_title: 'Parhaat 4 tuntia lataukseen',
-      next_slots: 'Edullisimmat tulevat jaksot',
+      duration: 'Latauksen kesto', done_by: 'Valmis klo', battery: 'Akku',
+      best_window: 'Paras latausikkuna', next_slots: 'Edullisimmat jaksot (aikajärjestyksessä)',
       hourly_24: 'Seuraavat 24 tuntia (tänään + huomenna)',
-      tip_title: 'Vinkki:',
-      tip_text: ' Viime päivien perusteella – ajoita lataus, pyykinpesu ja astianpesukone halvimmille tunneille.',
-      avg_by_hour: 'Keskihinta kellonajan mukaan',
-      best_hours: 'Tyypillisesti edullisimmat tunnit',
-      hist_note: 'Perustuu viimeiseen 7 päivään · suuntaa-antava',
+      tip_title: 'Vinkki:', tip_text: ' Nämä ovat keskiarvotunteja viime viikolta – eivät tämän päivän hintoja. Käytä Lataus / 24h -välilehtiä ajankohtaisiin aikoihin.',
+      avg_by_hour: 'Tyypillinen hinta kellonajan mukaan (7 pv)', best_hours: 'Vuorokauden edullisimmat tunnit (tyypillinen)',
+      hist_note: 'Ei tämän päivän hintoja — keskiarvo viimeiseltä 7 päivältä',
       footer: 'Data: Nord Pool · Suomi (FI) · Hinnat ilman ALV:ta',
       updated: 'Päivitetty', error: 'Hintoja ei saatu haettua. Yritä hetken kuluttua uudelleen.',
-      no_upcoming: 'Ei tulevia jaksoja', snt: 'snt / kWh', loading_history: 'Ladataan historiaa…',
-      avg_price: 'Keskiarvo', save_vs_now: 'Halvempi kuin nyt'
+      no_upcoming: 'Ei tulevia jaksoja', snt: 'snt / kWh',
+      tonight: 'Tänä yönä', tomorrow: 'Huomenna', avg: 'ka',
+      best_window_fail: 'Ikkunaa ei löytynyt ennen määräaikaa',
+      est_cost: 'Arvioitu hinta', save_vs_now: 'Halvempi kuin nyt lataaminen',
+      thresholds_title: 'Hintarajat (snt/kWh)', green_max: 'Vihreä ≤', yellow_max: 'Keltainen ≤',
+      notifications: 'Ilmoitukset', enable_notify: 'Ota halvan hinnan ilmoitukset käyttöön', notify_on: 'Ilmoitukset käytössä',
+      notify_help: 'Selain ilmoittaa, kun hinta muuttuu vihreäksi (sivu voi olla taustalla).',
+      settings_saved: 'Asetukset tallennetaan tälle laitteelle.',
+      weather_tip_cold: 'Kylmää – lämmitä auto edullisessa ikkunassa.',
+      weather_tip_mild: 'Leutoa – joustavat kuormat kannattaa ajoittaa halvimmille tunneille.',
+      notify_title: 'eGo – halpaa sähköä',
+      notify_body: 'Hinta on nyt edullinen. Hyvä hetki ladata tai käyttää laitteita.'
     }
   };
 
   let lang = localStorage.getItem('ego-lang') || 'en';
   let theme = localStorage.getItem('ego-theme') || 'light';
-  let allPrices = [];      // today + tomorrow, sorted
+  let greenMax = parseFloat(localStorage.getItem('ego-green') || '6');
+  let yellowMax = parseFloat(localStorage.getItem('ego-yellow') || '12');
+  let chargeHours = parseInt(localStorage.getItem('ego-hours') || '4', 10);
+  let doneByHour = localStorage.getItem('ego-doneby') || '7';
+  let batteryKwh = parseFloat(localStorage.getItem('ego-kwh') || '40');
+  let notifyEnabled = localStorage.getItem('ego-notify') === '1';
+
+  let allPrices = [];
   let hourAverages = [];
   let chartToday = null;
   let chartBest = null;
+  let lastNotifyGreen = false;
 
   function t(key) { return I18N[lang][key] || I18N.en[key] || key; }
 
@@ -281,6 +371,7 @@
     });
     document.getElementById('btn-lang').textContent = lang === 'en' ? 'FI' : 'EN';
     document.documentElement.lang = lang;
+    updateNotifyBtn();
   }
 
   function applyTheme() {
@@ -289,10 +380,21 @@
     document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f8fafc' : '#0f172a';
   }
 
+  function saveSettings() {
+    localStorage.setItem('ego-lang', lang);
+    localStorage.setItem('ego-theme', theme);
+    localStorage.setItem('ego-green', String(greenMax));
+    localStorage.setItem('ego-yellow', String(yellowMax));
+    localStorage.setItem('ego-hours', String(chargeHours));
+    localStorage.setItem('ego-doneby', doneByHour);
+    localStorage.setItem('ego-kwh', String(batteryKwh));
+    localStorage.setItem('ego-notify', notifyEnabled ? '1' : '0');
+  }
+
   function toSnt(eur) { return eur / 10; }
   function getColor(snt) {
-    if (snt <= GREEN_MAX) return 'green';
-    if (snt <= YELLOW_MAX) return 'yellow';
+    if (snt <= greenMax) return 'green';
+    if (snt <= yellowMax) return 'yellow';
     return 'red';
   }
   function getRec(snt) {
@@ -308,6 +410,19 @@
   }
   function fmtHour(h) { return String(h).padStart(2, '0') + ':00'; }
 
+  function fmtSlot(isoStart, isoEnd) {
+    const s = new Date(isoStart);
+    const e = new Date(isoEnd);
+    const todayKey = new Date().toLocaleString('sv-SE', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit' });
+    const startKey = s.toLocaleString('sv-SE', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit' });
+    const timeRange = fmtTime(isoStart) + ' – ' + fmtTime(isoEnd);
+    if (startKey === todayKey) return timeRange;
+    const day = s.toLocaleDateString(lang === 'fi' ? 'fi-FI' : 'en-GB', {
+      timeZone: 'Europe/Helsinki', weekday: 'short', day: 'numeric', month: 'short'
+    });
+    return day + ' · ' + timeRange;
+  }
+
   function cetDate(offset = 0) {
     const now = new Date();
     const cet = new Date(now.getTime() + (now.getTimezoneOffset() + 60) * 60000);
@@ -316,63 +431,83 @@
   }
 
   async function fetchDay(dateStr) {
-    const url = `${PROXY}?date=${dateStr}&area=${AREA}`;
-    const res = await fetch(url);
+    const res = await fetch(`${PROXY}?date=${dateStr}&area=${AREA}`);
     if (res.status === 204) return [];
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
     return data.multiAreaEntries || [];
   }
 
-  // Find cheapest consecutive N hours (N*4 fifteen-min slots)
-  function findBestChargeWindow(slots, hours) {
-    const need = hours * 4; // 15-min slots
+  function findBestWindow(slots, hours, doneByH) {
+    const need = hours * 4;
     if (slots.length < need) return null;
 
-    let bestIdx = 0;
-    let bestAvg = Infinity;
+    const now = new Date();
+    let deadlineMs = null;
+    if (doneByH !== '' && doneByH != null) {
+      const dh = parseInt(doneByH, 10);
+      // Build "next dh:00 in Helsinki" as a Date by scanning forward hour by hour
+      for (let addH = 0; addH < 36; addH++) {
+        const cand = new Date(now.getTime() + addH * 3600000);
+        const h = parseInt(cand.toLocaleString('en-GB', {
+          timeZone: 'Europe/Helsinki', hour: 'numeric', hour12: false
+        }), 10);
+        const m = parseInt(cand.toLocaleString('en-GB', {
+          timeZone: 'Europe/Helsinki', minute: 'numeric'
+        }), 10);
+        if (h === dh && m < 15) {
+          // Align to top of that hour in local terms – use this cand's hour start approx
+          deadlineMs = cand.getTime() - m * 60000;
+          break;
+        }
+      }
+    }
+
+    let best = null;
     for (let i = 0; i <= slots.length - need; i++) {
+      const end = new Date(slots[i + need - 1].end);
+      if (deadlineMs != null && end.getTime() > deadlineMs + 60000) continue; // must finish by deadline
       let sum = 0;
       for (let j = 0; j < need; j++) sum += slots[i + j].snt;
       const avg = sum / need;
-      if (avg < bestAvg) { bestAvg = avg; bestIdx = i; }
+      if (!best || avg < best.avgSnt) {
+        best = {
+          start: slots[i].start,
+          end: slots[i + need - 1].end,
+          avgSnt: avg,
+          slots: slots.slice(i, i + need)
+        };
+      }
     }
-    return {
-      start: slots[bestIdx].start,
-      end: slots[bestIdx + need - 1].end,
-      avgSnt: bestAvg,
-      slots: slots.slice(bestIdx, bestIdx + need)
-    };
+    return best;
   }
 
   async function loadMain() {
     const status = document.getElementById('status');
     status.textContent = t('loading');
-
     try {
       const [today, tomorrow] = await Promise.all([
         fetchDay(cetDate(0)),
         fetchDay(cetDate(1)).catch(() => [])
       ]);
-
       const map = e => ({
         start: e.deliveryStart,
         end: e.deliveryEnd,
         snt: toSnt(e.entryPerArea[AREA])
       });
-
       allPrices = [...today.map(map), ...tomorrow.map(map)]
         .sort((a, b) => new Date(a.start) - new Date(b.start));
-
       if (!allPrices.length) throw new Error('No data');
 
       const now = new Date();
       status.textContent = `${t('updated')} ${now.toLocaleTimeString(lang === 'fi' ? 'fi-FI' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}`;
-
       renderNow();
+      renderSummary();
       renderCharge();
       render24h();
+      maybeNotify();
       loadHistory();
+      loadWeather();
     } catch (err) {
       console.error(err);
       status.textContent = t('error');
@@ -383,9 +518,7 @@
   async function loadHistory() {
     try {
       const promises = [];
-      for (let i = 1; i <= HISTORY_DAYS; i++) {
-        promises.push(fetchDay(cetDate(-i)).catch(() => []));
-      }
+      for (let i = 1; i <= HISTORY_DAYS; i++) promises.push(fetchDay(cetDate(-i)).catch(() => []));
       const days = await Promise.all(promises);
       const buckets = Array.from({ length: 24 }, () => []);
       days.flat().forEach(e => {
@@ -402,17 +535,32 @@
     } catch (e) { console.error(e); }
   }
 
-  function renderNow() {
-    const now = new Date();
-    let cur = allPrices.find(p => now >= new Date(p.start) && now < new Date(p.end));
-    if (!cur) cur = allPrices.find(p => new Date(p.start) > now) || allPrices[allPrices.length - 1];
+  async function loadWeather() {
+    try {
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${HELSINKI.lat}&longitude=${HELSINKI.lon}&current=temperature_2m&timezone=Europe%2FHelsinki`;
+      const res = await fetch(url);
+      const data = await res.json();
+      const temp = data.current.temperature_2m;
+      const el = document.getElementById('weather');
+      const tip = temp <= 0 ? t('weather_tip_cold') : t('weather_tip_mild');
+      el.style.display = 'flex';
+      el.innerHTML = `<div><div><strong>Helsinki</strong> · ${temp.toFixed(1)} °C</div><div class="weather-tip">${tip}</div></div><div style="font-size:1.6rem">${temp <= 0 ? '🥶' : temp < 10 ? '🌤️' : '☀️'}</div>`;
+    } catch (e) { console.error(e); }
+  }
 
+  function currentSlot() {
+    const now = new Date();
+    return allPrices.find(p => now >= new Date(p.start) && now < new Date(p.end))
+      || allPrices.find(p => new Date(p.start) > now)
+      || allPrices[allPrices.length - 1];
+  }
+
+  function renderNow() {
+    const cur = currentSlot();
     const snt = cur.snt;
     const color = getColor(snt);
     const rec = getRec(snt);
-
     document.getElementById('alert').classList.toggle('show', color === 'green');
-
     document.getElementById('now-content').innerHTML = `
       <div class="card" style="text-align:center">
         <div style="color:var(--muted);font-size:0.9rem">${t('current_price')}</div>
@@ -421,106 +569,118 @@
         <div class="rec ${rec.cls}">${rec.text}</div>
         <div class="meta">${t('period')}: ${fmtTime(cur.start)} – ${fmtTime(cur.end)}</div>
       </div>
-      <div class="thresholds">${t('thresholds').replace('{g}', GREEN_MAX.toFixed(1)).replace('{y}', YELLOW_MAX.toFixed(1))}</div>
-    `;
+      <div class="thresholds">${t('thresholds').replace('{g}', greenMax.toFixed(1)).replace('{y}', yellowMax.toFixed(1))}</div>`;
+  }
+
+  function renderSummary() {
+    const now = new Date();
+    const nightSlots = allPrices.filter(p => {
+      const s = new Date(p.start);
+      if (s < now) return false;
+      const h = parseInt(s.toLocaleString('en-GB', { timeZone: 'Europe/Helsinki', hour: 'numeric', hour12: false }), 10);
+      return h >= 18 || h < 6;
+    });
+    const daySlots = allPrices.filter(p => {
+      const s = new Date(p.start);
+      const day = s.toLocaleString('sv-SE', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const today = now.toLocaleString('sv-SE', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit' });
+      if (day <= today) return false;
+      const h = parseInt(s.toLocaleString('en-GB', { timeZone: 'Europe/Helsinki', hour: 'numeric', hour12: false }), 10);
+      return h >= 8 && h < 18;
+    });
+    const avg = arr => arr.length ? arr.reduce((a, b) => a + b.snt, 0) / arr.length : null;
+    const nAvg = avg(nightSlots);
+    const dAvg = avg(daySlots);
+    function block(label, val) {
+      if (val == null) return `<div class="summary-card"><div class="label">${label}</div><div class="value">–</div></div>`;
+      const c = getColor(val);
+      return `<div class="summary-card"><div class="label">${label}</div><div class="value" style="color:var(--${c})">${val.toFixed(1)} snt</div><div class="sub">${t('avg')}</div></div>`;
+    }
+    document.getElementById('summary').innerHTML = block(t('tonight'), nAvg) + block(t('tomorrow'), dAvg);
   }
 
   function renderCharge() {
     const now = new Date();
     const future = allPrices.filter(p => new Date(p.end) > now);
+    const window = findBestWindow(future, chargeHours, doneByHour);
 
-    const window = findBestChargeWindow(future, CHARGE_HOURS);
     if (!window) {
-      document.getElementById('charge-window').textContent = '–';
+      document.getElementById('charge-window').textContent = t('best_window_fail');
       document.getElementById('charge-avg').textContent = '–';
+      document.getElementById('charge-cost').textContent = '';
       document.getElementById('charge-save').textContent = '';
+    } else {
+      document.getElementById('charge-window').textContent = fmtSlot(window.start, window.end);
+      document.getElementById('charge-avg').textContent = `${window.avgSnt.toFixed(1)} snt/kWh`;
+      const costEur = (window.avgSnt * batteryKwh) / 100;
+      document.getElementById('charge-cost').textContent = `${t('est_cost')}: ${costEur.toFixed(2)} €  (${batteryKwh} kWh)`;
+      const cur = currentSlot();
+      if (cur && cur.snt > window.avgSnt) {
+        const saveEur = ((cur.snt - window.avgSnt) * batteryKwh) / 100;
+        document.getElementById('charge-save').textContent = `${t('save_vs_now')} ~${saveEur.toFixed(2)} €`;
+      } else {
+        document.getElementById('charge-save').textContent = '';
+      }
+    }
+
+    // Show next 12 slots in time order (not only cheapest), with day labels
+    const upcoming = future.slice(0, 48); // next ~12 hours of 15-min slots, we'll sample
+    // Pick cheapest 10 but display sorted by time for clarity
+    const top = [...future].sort((a, b) => a.snt - b.snt).slice(0, 10)
+      .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+    const list = document.getElementById('charge-list');
+    if (!top.length) {
+      list.innerHTML = `<div class="list-item"><span>${t('no_upcoming')}</span></div>`;
       return;
     }
 
-    document.getElementById('charge-window').textContent =
-      `${fmtTime(window.start)} – ${fmtTime(window.end)}`;
-    document.getElementById('charge-avg').textContent =
-      `${t('avg_price')}: ${window.avgSnt.toFixed(1)} snt/kWh`;
-
-    // compare to current
-    let cur = allPrices.find(p => now >= new Date(p.start) && now < new Date(p.end));
-    if (cur && cur.snt > window.avgSnt) {
-      const diff = (cur.snt - window.avgSnt).toFixed(1);
-      document.getElementById('charge-save').textContent =
-        `${t('save_vs_now')} ${diff} snt/kWh`;
-    } else {
-      document.getElementById('charge-save').textContent = '';
-    }
-
-    // list next cheap individual slots
-    const cheapest = [...future].sort((a, b) => a.snt - b.snt).slice(0, 8);
-    document.getElementById('charge-list').innerHTML = cheapest.map(p => {
+    let html = '';
+    let lastDay = null;
+    top.forEach(p => {
+      const d = new Date(p.start);
+      const dayKey = d.toLocaleString('sv-SE', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit' });
+      const dayLabel = d.toLocaleDateString(lang === 'fi' ? 'fi-FI' : 'en-GB', {
+        timeZone: 'Europe/Helsinki', weekday: 'short', day: 'numeric', month: 'short'
+      });
+      if (dayKey !== lastDay) {
+        html += `<div class="list-item" style="background:var(--bg);font-weight:600;color:var(--muted);font-size:0.8rem"><span>${dayLabel}</span><span></span></div>`;
+        lastDay = dayKey;
+      }
       const c = getColor(p.snt);
-      const inWindow = new Date(p.start) >= new Date(window.start) && new Date(p.end) <= new Date(window.end);
-      return `<div class="list-item ${c}${inWindow ? ' highlight' : ''}">
-        <span class="time">${fmtTime(p.start)} – ${fmtTime(p.end)}</span>
-        <span class="val">${p.snt.toFixed(1)} snt</span>
-      </div>`;
-    }).join('');
+      const inW = window && new Date(p.start) >= new Date(window.start) && new Date(p.end) <= new Date(window.end);
+      html += `<div class="list-item ${c}${inW ? ' highlight' : ''}"><span class="time">${fmtTime(p.start)} – ${fmtTime(p.end)}</span><span class="val">${p.snt.toFixed(1)} snt</span></div>`;
+    });
+    list.innerHTML = html;
   }
 
   function render24h() {
     const now = new Date();
     const future = allPrices.filter(p => new Date(p.end) > now).slice(0, 96);
-
-    // Aggregate to hours in Europe/Helsinki, keep chronological order
     const ordered = [];
     const seen = new Set();
-
     future.forEach(p => {
       const d = new Date(p.start);
-      const key = d.toLocaleString('sv-SE', {
-        timeZone: 'Europe/Helsinki',
-        year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', hour12: false
-      }); // e.g. 2026-12-16 16
+      const key = d.toLocaleString('sv-SE', { timeZone: 'Europe/Helsinki', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hour12: false });
       if (seen.has(key)) {
         const last = ordered[ordered.length - 1];
-        if (last && last.key === key) {
-          last.sum += p.snt;
-          last.count += 1;
-        }
+        if (last && last.key === key) { last.sum += p.snt; last.count += 1; }
         return;
       }
       seen.add(key);
-      const hourNum = parseInt(d.toLocaleString('en-GB', {
-        timeZone: 'Europe/Helsinki', hour: 'numeric', hour12: false
-      }), 10);
-      const dayLabel = d.toLocaleDateString(lang === 'fi' ? 'fi-FI' : 'en-GB', {
-        timeZone: 'Europe/Helsinki', weekday: 'short', day: 'numeric', month: 'short'
-      });
-      ordered.push({
-        key,
-        hourNum,
-        dayLabel,
-        label: String(hourNum).padStart(2, '0') + ':00',
-        sum: p.snt,
-        count: 1,
-        startIso: p.start
-      });
+      const hourNum = parseInt(d.toLocaleString('en-GB', { timeZone: 'Europe/Helsinki', hour: 'numeric', hour12: false }), 10);
+      const dayLabel = d.toLocaleDateString(lang === 'fi' ? 'fi-FI' : 'en-GB', { timeZone: 'Europe/Helsinki', weekday: 'short', day: 'numeric', month: 'short' });
+      ordered.push({ key, hourNum, dayLabel, label: String(hourNum).padStart(2, '0') + ':00', sum: p.snt, count: 1 });
     });
-
     const hours24 = ordered.slice(0, 24).map(h => ({
-      ...h,
-      avgSnt: h.sum / h.count,
-      range: String(h.hourNum).padStart(2, '0') + ':00 – ' +
-             String((h.hourNum + 1) % 24).padStart(2, '0') + ':00',
-      // short axis label: show weekday when day changes
+      ...h, avgSnt: h.sum / h.count,
+      range: String(h.hourNum).padStart(2, '0') + ':00 – ' + String((h.hourNum + 1) % 24).padStart(2, '0') + ':00',
       axisLabel: h.label
     }));
-
-    // Mark day changes on axis labels
     let prevDay = null;
     hours24.forEach(h => {
       const dayKey = h.key.slice(0, 10);
-      if (prevDay && dayKey !== prevDay) {
-        h.axisLabel = h.dayLabel.split(' ')[0] + ' ' + h.label; // e.g. "Thu 00:00"
-      }
+      if (prevDay && dayKey !== prevDay) h.axisLabel = h.dayLabel.split(' ')[0] + ' ' + h.label;
       prevDay = dayKey;
     });
 
@@ -529,7 +689,6 @@
     const isDark = theme === 'dark';
     const tick = isDark ? '#94a3b8' : '#64748b';
     const grid = isDark ? '#334155' : '#e2e8f0';
-
     const pointColors = hours24.map(h => {
       const c = getColor(h.avgSnt);
       return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
@@ -541,73 +700,41 @@
         labels: hours24.map(h => h.axisLabel),
         datasets: [{
           data: hours24.map(h => h.avgSnt),
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.12)',
-          borderWidth: 2.5,
-          fill: true,
-          tension: 0.25,
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          pointBackgroundColor: pointColors,
-          pointBorderColor: '#fff',
-          pointBorderWidth: 1.5
+          borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)',
+          borderWidth: 2.5, fill: true, tension: 0.25,
+          pointRadius: 4, pointHoverRadius: 6,
+          pointBackgroundColor: pointColors, pointBorderColor: '#fff', pointBorderWidth: 1.5
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
             callbacks: {
-              title: items => {
-                const i = items[0].dataIndex;
-                const h = hours24[i];
-                return h ? (h.dayLabel + ' · ' + h.range) : '';
-              },
+              title: items => { const h = hours24[items[0].dataIndex]; return h ? h.dayLabel + ' · ' + h.range : ''; },
               label: c => c.raw.toFixed(1) + ' snt/kWh'
             }
           }
         },
         scales: {
-          x: {
-            ticks: {
-              color: tick,
-              maxRotation: 45,
-              minRotation: 0,
-              autoSkip: true,
-              maxTicksLimit: 12,
-              font: { size: 10 }
-            },
-            grid: { display: false }
-          },
-          y: {
-            ticks: { color: tick },
-            grid: { color: grid },
-            title: { display: true, text: 'snt/kWh', color: tick },
-            beginAtZero: false
-          }
+          x: { ticks: { color: tick, maxRotation: 45, autoSkip: true, maxTicksLimit: 12, font: { size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: tick }, grid: { color: grid }, title: { display: true, text: 'snt/kWh', color: tick }, beginAtZero: false }
         }
       }
     });
 
-    // List with day headers when date changes
     let listHtml = '';
     let lastDay = null;
     hours24.forEach(h => {
       const dayKey = h.key.slice(0, 10);
       if (dayKey !== lastDay) {
-        listHtml += `<div class="list-item" style="background:var(--bg);font-weight:600;color:var(--muted);font-size:0.8rem">
-          <span>${h.dayLabel}</span><span></span>
-        </div>`;
+        listHtml += `<div class="list-item" style="background:var(--bg);font-weight:600;color:var(--muted);font-size:0.8rem"><span>${h.dayLabel}</span><span></span></div>`;
         lastDay = dayKey;
       }
       const c = getColor(h.avgSnt);
-      listHtml += `<div class="list-item ${c}">
-        <span class="time">${h.range}</span>
-        <span class="val">${h.avgSnt.toFixed(1)} snt</span>
-      </div>`;
+      listHtml += `<div class="list-item ${c}"><span class="time">${h.range}</span><span class="val">${h.avgSnt.toFixed(1)} snt</span></div>`;
     });
     document.getElementById('hourly-list').innerHTML = listHtml;
   }
@@ -620,70 +747,78 @@
     const tick = isDark ? '#94a3b8' : '#64748b';
     const grid = isDark ? '#334155' : '#e2e8f0';
     const sorted = [...hourAverages].sort((a, b) => a.hour - b.hour);
-
-    const bestPointColors = sorted.map(x => {
+    const colors = sorted.map(x => {
       const c = getColor(x.avgSnt);
       return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
     });
-
     chartBest = new Chart(ctx, {
       type: 'line',
       data: {
         labels: sorted.map(x => fmtHour(x.hour)),
         datasets: [{
           data: sorted.map(x => x.avgSnt),
-          borderColor: '#2563eb',
-          backgroundColor: 'rgba(37, 99, 235, 0.12)',
-          borderWidth: 2.5,
-          fill: true,
-          tension: 0.3,
-          pointRadius: 4,
-          pointHoverRadius: 6,
-          pointBackgroundColor: bestPointColors,
-          pointBorderColor: '#fff',
-          pointBorderWidth: 1.5
+          borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.12)',
+          borderWidth: 2.5, fill: true, tension: 0.3,
+          pointRadius: 4, pointHoverRadius: 6,
+          pointBackgroundColor: colors, pointBorderColor: '#fff', pointBorderWidth: 1.5
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh (avg)' } }
-        },
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh (avg)' } } },
         scales: {
-          x: {
-            ticks: { color: tick, maxTicksLimit: 12, maxRotation: 0, font: { size: 11 } },
-            grid: { display: false }
-          },
-          y: {
-            ticks: { color: tick },
-            grid: { color: grid },
-            title: { display: true, text: 'snt/kWh', color: tick },
-            beginAtZero: false
-          }
+          x: { ticks: { color: tick, maxTicksLimit: 12, font: { size: 11 } }, grid: { display: false } },
+          y: { ticks: { color: tick }, grid: { color: grid }, title: { display: true, text: 'snt/kWh', color: tick }, beginAtZero: false }
         }
       }
     });
-
     const best = [...hourAverages].sort((a, b) => a.avgSnt - b.avgSnt).slice(0, 6);
-    document.getElementById('best-list').innerHTML = best.map(x => {
+    document.getElementById('best-list').innerHTML = best.map((x, i) => {
       const c = getColor(x.avgSnt);
-      return `<div class="list-item ${c}">
-        <span class="time">${fmtHour(x.hour)} – ${fmtHour((x.hour + 1) % 24)}</span>
-        <span class="val">${x.avgSnt.toFixed(1)} snt</span>
-      </div>`;
+      const rank = i + 1;
+      return `<div class="list-item ${c}"><span class="time">#${rank} · ${fmtHour(x.hour)} – ${fmtHour((x.hour + 1) % 24)}</span><span class="val">${x.avgSnt.toFixed(1)} snt</span></div>`;
     }).join('');
   }
 
-  // Tabs
+  function maybeNotify() {
+    if (!notifyEnabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+    const cur = currentSlot();
+    if (!cur) return;
+    const isGreen = getColor(cur.snt) === 'green';
+    if (isGreen && !lastNotifyGreen) {
+      try { new Notification(t('notify_title'), { body: t('notify_body') }); } catch (e) {}
+    }
+    lastNotifyGreen = isGreen;
+  }
+
+  function updateNotifyBtn() {
+    const btn = document.getElementById('btn-notify');
+    if (notifyEnabled && 'Notification' in window && Notification.permission === 'granted') {
+      btn.textContent = t('notify_on');
+      btn.classList.add('on');
+    } else {
+      btn.textContent = t('enable_notify');
+      btn.classList.remove('on');
+    }
+  }
+
+  function syncChargeControls() {
+    document.querySelectorAll('#dur-seg button').forEach(b => {
+      b.classList.toggle('active', parseInt(b.dataset.h, 10) === chargeHours);
+    });
+    document.getElementById('done-by').value = doneByHour;
+    document.getElementById('kwh').value = batteryKwh;
+    document.getElementById('set-green').value = greenMax;
+    document.getElementById('set-yellow').value = yellowMax;
+  }
+
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
       tab.classList.add('active');
       const name = tab.dataset.tab;
-      ['now', 'charge', 'today', 'best'].forEach(p => {
+      ['now', 'charge', 'today', 'best', 'settings'].forEach(p => {
         document.getElementById('panel-' + p).classList.toggle('hidden', p !== name);
       });
     });
@@ -691,20 +826,62 @@
 
   document.getElementById('btn-lang').addEventListener('click', () => {
     lang = lang === 'en' ? 'fi' : 'en';
-    localStorage.setItem('ego-lang', lang);
-    applyI18n();
-    if (allPrices.length) { renderNow(); renderCharge(); render24h(); if (hourAverages.length) renderBest(); }
+    saveSettings(); applyI18n();
+    if (allPrices.length) { renderNow(); renderSummary(); renderCharge(); render24h(); if (hourAverages.length) renderBest(); }
+    loadWeather();
   });
 
   document.getElementById('btn-theme').addEventListener('click', () => {
     theme = theme === 'light' ? 'dark' : 'light';
-    localStorage.setItem('ego-theme', theme);
-    applyTheme();
+    saveSettings(); applyTheme();
     if (allPrices.length) { render24h(); if (hourAverages.length) renderBest(); }
+  });
+
+  document.querySelectorAll('#dur-seg button').forEach(b => {
+    b.addEventListener('click', () => {
+      chargeHours = parseInt(b.dataset.h, 10);
+      saveSettings(); syncChargeControls(); renderCharge();
+    });
+  });
+
+  document.getElementById('done-by').addEventListener('change', e => {
+    doneByHour = e.target.value;
+    saveSettings(); renderCharge();
+  });
+
+  document.getElementById('kwh').addEventListener('change', e => {
+    batteryKwh = Math.max(1, parseFloat(e.target.value) || 40);
+    saveSettings(); renderCharge();
+  });
+
+  document.getElementById('set-green').addEventListener('change', e => {
+    greenMax = parseFloat(e.target.value) || 6;
+    saveSettings();
+    if (allPrices.length) { renderNow(); renderSummary(); renderCharge(); render24h(); if (hourAverages.length) renderBest(); }
+  });
+
+  document.getElementById('set-yellow').addEventListener('change', e => {
+    yellowMax = parseFloat(e.target.value) || 12;
+    saveSettings();
+    if (allPrices.length) { renderNow(); renderSummary(); renderCharge(); render24h(); if (hourAverages.length) renderBest(); }
+  });
+
+  document.getElementById('btn-notify').addEventListener('click', async () => {
+    if (!('Notification' in window)) return;
+    if (Notification.permission === 'granted') {
+      notifyEnabled = !notifyEnabled;
+    } else {
+      const perm = await Notification.requestPermission();
+      notifyEnabled = perm === 'granted';
+    }
+    saveSettings();
+    updateNotifyBtn();
+    maybeNotify();
   });
 
   applyTheme();
   applyI18n();
+  syncChargeControls();
   loadMain();
   setInterval(loadMain, REFRESH_MS);
 </script>
