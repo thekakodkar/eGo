@@ -9,142 +9,62 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --green: #16a34a;
-      --yellow: #ca8a04;
-      --red: #dc2626;
-      --blue: #2563eb;
-      --blue-soft: #dbeafe;
-      --shadow: 0 1px 3px rgba(0,0,0,0.08);
-      --radius: 14px;
+      --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b;
+      --border: #e2e8f0; --green: #16a34a; --yellow: #ca8a04; --red: #dc2626;
+      --blue: #2563eb; --blue-soft: #dbeafe; --shadow: 0 1px 3px rgba(0,0,0,0.08); --radius: 14px;
     }
     [data-theme="dark"] {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --text: #f1f5f9;
-      --muted: #94a3b8;
-      --border: #334155;
-      --green: #22c55e;
-      --yellow: #eab308;
-      --red: #ef4444;
-      --blue: #3b82f6;
-      --blue-soft: #1e3a5f;
-      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --bg: #0f172a; --card: #1e293b; --text: #f1f5f9; --muted: #94a3b8;
+      --border: #334155; --green: #22c55e; --yellow: #eab308; --red: #ef4444;
+      --blue: #3b82f6; --blue-soft: #1e3a5f; --shadow: 0 1px 3px rgba(0,0,0,0.3);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      line-height: 1.45;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.45;
       transition: background 0.2s, color 0.2s;
     }
     header {
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      box-shadow: var(--shadow);
+      background: var(--card); border-bottom: 1px solid var(--border);
+      padding: 12px 16px; position: sticky; top: 0; z-index: 50; box-shadow: var(--shadow);
     }
-    .header-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-    .brand { display: flex; flex-direction: column; }
-    .brand-name {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--blue);
-    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-name { font-size: 1.35rem; font-weight: 700; color: var(--blue); letter-spacing: -0.02em; }
     .brand-tag { font-size: 0.72rem; color: var(--muted); margin-top: 1px; }
-    .controls { display: flex; gap: 8px; align-items: center; }
+    .controls { display: flex; gap: 8px; }
     .btn-icon {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      width: 36px; height: 36px; border-radius: 10px; cursor: pointer; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
     }
-    .lang-btn { font-size: 0.8rem; font-weight: 600; padding: 0 10px; width: auto; min-width: 36px; }
-    .status-line {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 6px;
-      text-align: center;
-    }
-    .tabs {
-      display: flex;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
-    }
+    .lang-btn { font-size: 0.8rem; font-weight: 600; width: auto; min-width: 36px; padding: 0 10px; }
+    .status-line { font-size: 0.75rem; color: var(--muted); margin-top: 6px; text-align: center; }
+    .tabs { display: flex; background: var(--card); border-bottom: 1px solid var(--border); }
     .tab {
-      flex: 1;
-      text-align: center;
-      padding: 12px 6px;
-      font-size: 0.9rem;
-      font-weight: 500;
-      color: var(--muted);
-      cursor: pointer;
-      border-bottom: 3px solid transparent;
-      user-select: none;
+      flex: 1; text-align: center; padding: 12px 4px; font-size: 0.88rem; font-weight: 500;
+      color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; user-select: none;
     }
     .tab.active { color: var(--blue); border-bottom-color: var(--blue); }
     .content { padding: 16px; max-width: 640px; margin: 0 auto; }
     .hidden { display: none !important; }
 
     .alert {
-      display: none;
-      background: rgba(22, 163, 74, 0.12);
-      border: 1px solid var(--green);
-      color: var(--green);
-      text-align: center;
-      padding: 12px 14px;
-      font-size: 1.05rem;
-      font-weight: 600;
-      margin-bottom: 14px;
-      border-radius: var(--radius);
+      display: none; background: rgba(22,163,74,0.12); border: 1px solid var(--green);
+      color: var(--green); text-align: center; padding: 12px 14px; font-size: 1.05rem;
+      font-weight: 600; margin-bottom: 14px; border-radius: var(--radius);
     }
-    [data-theme="dark"] .alert { background: rgba(34, 197, 94, 0.15); }
+    [data-theme="dark"] .alert { background: rgba(34,197,94,0.15); }
     .alert.show { display: block; }
 
     .card {
-      background: var(--card);
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      padding: 20px 16px;
-      margin-bottom: 14px;
+      background: var(--card); border-radius: var(--radius); border: 1px solid var(--border);
+      box-shadow: var(--shadow); padding: 20px 16px; margin-bottom: 14px;
     }
-    .price-big {
-      font-size: 3.2rem;
-      font-weight: 700;
-      line-height: 1;
-      margin: 8px 0 2px;
-    }
+    .price-big { font-size: 3.2rem; font-weight: 700; line-height: 1; margin: 8px 0 2px; }
     .unit { color: var(--muted); font-size: 1rem; }
     .rec {
-      display: inline-block;
-      margin-top: 14px;
-      padding: 9px 18px;
-      border-radius: 10px;
-      font-size: 1.1rem;
-      font-weight: 600;
+      display: inline-block; margin-top: 14px; padding: 9px 18px; border-radius: 10px;
+      font-size: 1.1rem; font-weight: 600;
     }
     .rec-green { background: rgba(22,163,74,0.12); color: var(--green); }
     .rec-yellow { background: rgba(202,138,4,0.12); color: var(--yellow); }
@@ -155,45 +75,39 @@
     .meta { margin-top: 12px; font-size: 0.85rem; color: var(--muted); }
     .thresholds { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 10px; }
 
-    .chart-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
+    .charge-box {
+      background: linear-gradient(135deg, rgba(37,99,235,0.08), rgba(22,163,74,0.08));
+      border: 1px solid var(--blue);
       border-radius: var(--radius);
-      padding: 12px;
-      height: 280px;
-      margin-bottom: 12px;
-      box-shadow: var(--shadow);
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    [data-theme="dark"] .charge-box {
+      background: linear-gradient(135deg, rgba(59,130,246,0.15), rgba(34,197,94,0.1));
+    }
+    .charge-title { font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; }
+    .charge-window { font-size: 1.35rem; font-weight: 700; color: var(--blue); margin: 4px 0; }
+    .charge-avg { font-size: 1.1rem; font-weight: 600; color: var(--green); }
+    .charge-save { font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+
+    .chart-wrap {
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px; height: 280px; margin-bottom: 12px; box-shadow: var(--shadow);
     }
     .legend {
-      display: flex;
-      justify-content: center;
-      gap: 14px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 16px;
+      display: flex; justify-content: center; gap: 14px; font-size: 0.8rem;
+      color: var(--muted); margin-bottom: 16px;
     }
-    .dot {
-      display: inline-block;
-      width: 9px; height: 9px;
-      border-radius: 50%;
-      margin-right: 4px;
-      vertical-align: middle;
-    }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
     .section-title { font-size: 0.95rem; font-weight: 600; margin-bottom: 8px; }
     .list {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow);
+      background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow);
     }
     .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 11px 14px;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.92rem;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 11px 14px; border-bottom: 1px solid var(--border); font-size: 0.92rem;
     }
     .list-item:last-child { border-bottom: none; }
     .list-item .time { color: var(--muted); }
@@ -201,44 +115,33 @@
     .list-item.green .val { color: var(--green); }
     .list-item.yellow .val { color: var(--yellow); }
     .list-item.red .val { color: var(--red); }
+    .list-item.highlight {
+      background: rgba(37,99,235,0.08);
+      border-left: 3px solid var(--blue);
+    }
+    [data-theme="dark"] .list-item.highlight { background: rgba(59,130,246,0.12); }
 
     .tip {
-      background: var(--blue-soft);
-      color: var(--text);
-      border-radius: var(--radius);
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      margin-bottom: 14px;
-      border: 1px solid var(--border);
+      background: var(--blue-soft); color: var(--text); border-radius: var(--radius);
+      padding: 12px 14px; font-size: 0.88rem; margin-bottom: 14px; border: 1px solid var(--border);
     }
     .tip strong { color: var(--blue); }
-
-    .loading, .error {
-      text-align: center;
-      padding: 40px 16px;
-      color: var(--muted);
-    }
+    .loading, .error { text-align: center; padding: 40px 16px; color: var(--muted); }
     .error { color: var(--red); }
-
-    footer {
-      text-align: center;
-      font-size: 0.72rem;
-      color: var(--muted);
-      padding: 20px 16px 30px;
-    }
+    footer { text-align: center; font-size: 0.72rem; color: var(--muted); padding: 20px 16px 30px; }
   </style>
 </head>
 <body data-theme="light">
 
 <header>
   <div class="header-top">
-    <div class="brand">
+    <div>
       <div class="brand-name">eGo</div>
       <div class="brand-tag" data-i18n="tagline">Smart electricity timing</div>
     </div>
     <div class="controls">
-      <button class="btn-icon lang-btn" id="btn-lang" title="Language">EN</button>
-      <button class="btn-icon" id="btn-theme" title="Theme">☀️</button>
+      <button class="btn-icon lang-btn" id="btn-lang">EN</button>
+      <button class="btn-icon" id="btn-theme">☀️</button>
     </div>
   </div>
   <div class="status-line" id="status">Loading…</div>
@@ -246,17 +149,32 @@
 
 <div class="tabs">
   <div class="tab active" data-tab="now" data-i18n="tab_now">Now</div>
-  <div class="tab" data-tab="today" data-i18n="tab_today">Today</div>
+  <div class="tab" data-tab="charge" data-i18n="tab_charge">Charge</div>
+  <div class="tab" data-tab="today" data-i18n="tab_today">24h</div>
   <div class="tab" data-tab="best" data-i18n="tab_best">Best times</div>
 </div>
 
 <div class="content">
   <div id="alert" class="alert" data-i18n="alert_cheap">✅ Use electricity now – price is low!</div>
 
+  <!-- NOW -->
   <div id="panel-now">
     <div id="now-content" class="loading" data-i18n="loading">Loading prices…</div>
   </div>
 
+  <!-- CHARGE – best 4 hours -->
+  <div id="panel-charge" class="hidden">
+    <div id="charge-box" class="charge-box">
+      <div class="charge-title" data-i18n="best_4h_title">Best 4 hours to charge</div>
+      <div class="charge-window" id="charge-window">–</div>
+      <div class="charge-avg" id="charge-avg">–</div>
+      <div class="charge-save" id="charge-save"></div>
+    </div>
+    <div class="section-title" data-i18n="next_slots">Next cheap slots</div>
+    <div id="charge-list" class="list"></div>
+  </div>
+
+  <!-- 24h -->
   <div id="panel-today" class="hidden">
     <div class="chart-wrap"><canvas id="chart-today"></canvas></div>
     <div class="legend">
@@ -264,14 +182,15 @@
       <span><span class="dot" style="background:var(--yellow)"></span><span data-i18n="medium">Medium</span></span>
       <span><span class="dot" style="background:var(--red)"></span><span data-i18n="expensive">Expensive</span></span>
     </div>
-    <div class="section-title" data-i18n="cheapest_upcoming">Cheapest upcoming slots</div>
-    <div id="cheap-list" class="list"></div>
+    <div class="section-title" data-i18n="hourly_24">Next 24 hours (hourly avg)</div>
+    <div id="hourly-list" class="list"></div>
   </div>
 
+  <!-- BEST TIMES (history) -->
   <div id="panel-best" class="hidden">
     <div class="tip">
       <strong data-i18n="tip_title">Tip:</strong>
-      <span data-i18n="tip_text"> Based on recent days – schedule laundry, EV charging and dishwasher in the cheapest hours.</span>
+      <span data-i18n="tip_text"> Based on recent days – schedule charging, laundry and dishwasher in the cheapest hours.</span>
     </div>
     <div class="section-title" data-i18n="avg_by_hour">Average price by hour of day</div>
     <div class="chart-wrap" style="height:260px"><canvas id="chart-best"></canvas></div>
@@ -289,71 +208,66 @@
 </footer>
 
 <script>
-  // ========== YOUR PROXY ==========
   const PROXY = 'https://ego.niraj-kakodkar.workers.dev';
   const AREA = 'FI';
   const GREEN_MAX = 6.0;
   const YELLOW_MAX = 12.0;
   const REFRESH_MS = 3 * 60 * 1000;
   const HISTORY_DAYS = 7;
+  const CHARGE_HOURS = 4; // best consecutive hours for charging
 
-  // ========== i18n ==========
   const I18N = {
     en: {
       tagline: 'Smart electricity timing',
-      tab_now: 'Now', tab_today: 'Today', tab_best: 'Best times',
+      tab_now: 'Now', tab_charge: 'Charge', tab_today: '24h', tab_best: 'Best times',
       loading: 'Loading prices…',
       alert_cheap: '✅ Use electricity now – price is low!',
       current_price: 'Current price',
-      use_now: '✅ Use electricity',
-      use_if_needed: '⚠️ Use if needed',
-      avoid: '🛑 Avoid if possible',
+      use_now: '✅ Use electricity', use_if_needed: '⚠️ Use if needed', avoid: '🛑 Avoid if possible',
       period: 'Period',
       thresholds: 'Green ≤ {g} snt · Yellow ≤ {y} snt',
       cheap: 'Cheap', medium: 'Medium', expensive: 'Expensive',
-      cheapest_upcoming: 'Cheapest upcoming slots',
+      best_4h_title: 'Best 4 hours to charge',
+      next_slots: 'Cheapest upcoming slots',
+      hourly_24: 'Next 24 hours (hourly avg)',
       tip_title: 'Tip:',
-      tip_text: ' Based on recent days – schedule laundry, EV charging and dishwasher in the cheapest hours.',
+      tip_text: ' Based on recent days – schedule charging, laundry and dishwasher in the cheapest hours.',
       avg_by_hour: 'Average price by hour of day',
       best_hours: 'Typically cheapest hours',
       hist_note: 'Based on the last 7 days · pattern, not a guarantee',
       footer: 'Data: Nord Pool · Finland (FI) · Prices without VAT',
-      updated: 'Updated',
-      error: 'Could not load prices. Try again shortly.',
-      no_upcoming: 'No upcoming slots',
-      snt: 'snt / kWh',
-      loading_history: 'Loading history…'
+      updated: 'Updated', error: 'Could not load prices. Try again shortly.',
+      no_upcoming: 'No upcoming slots', snt: 'snt / kWh', loading_history: 'Loading history…',
+      avg_price: 'Avg', save_vs_now: 'Cheaper than now by'
     },
     fi: {
       tagline: 'Älykäs sähkön ajoitus',
-      tab_now: 'Nyt', tab_today: 'Tänään', tab_best: 'Parhaat ajat',
+      tab_now: 'Nyt', tab_charge: 'Lataus', tab_today: '24h', tab_best: 'Parhaat ajat',
       loading: 'Ladataan hintoja…',
       alert_cheap: '✅ Käytä sähköä nyt – hinta on edullinen!',
       current_price: 'Nykyinen hinta',
-      use_now: '✅ Käytä sähköä',
-      use_if_needed: '⚠️ Käytä tarvittaessa',
-      avoid: '🛑 Vältä jos mahdollista',
+      use_now: '✅ Käytä sähköä', use_if_needed: '⚠️ Käytä tarvittaessa', avoid: '🛑 Vältä jos mahdollista',
       period: 'Jakso',
       thresholds: 'Vihreä ≤ {g} snt · Keltainen ≤ {y} snt',
       cheap: 'Halpa', medium: 'Keskitaso', expensive: 'Kallis',
-      cheapest_upcoming: 'Edullisimmat tulevat jaksot',
+      best_4h_title: 'Parhaat 4 tuntia lataukseen',
+      next_slots: 'Edullisimmat tulevat jaksot',
+      hourly_24: 'Seuraavat 24 tuntia (tuntikeskiarvo)',
       tip_title: 'Vinkki:',
-      tip_text: ' Viime päivien perusteella – ajoita pyykinpesu, sähköauton lataus ja astianpesukone halvimmille tunneille.',
+      tip_text: ' Viime päivien perusteella – ajoita lataus, pyykinpesu ja astianpesukone halvimmille tunneille.',
       avg_by_hour: 'Keskihinta kellonajan mukaan',
       best_hours: 'Tyypillisesti edullisimmat tunnit',
       hist_note: 'Perustuu viimeiseen 7 päivään · suuntaa-antava',
       footer: 'Data: Nord Pool · Suomi (FI) · Hinnat ilman ALV:ta',
-      updated: 'Päivitetty',
-      error: 'Hintoja ei saatu haettua. Yritä hetken kuluttua uudelleen.',
-      no_upcoming: 'Ei tulevia jaksoja',
-      snt: 'snt / kWh',
-      loading_history: 'Ladataan historiaa…'
+      updated: 'Päivitetty', error: 'Hintoja ei saatu haettua. Yritä hetken kuluttua uudelleen.',
+      no_upcoming: 'Ei tulevia jaksoja', snt: 'snt / kWh', loading_history: 'Ladataan historiaa…',
+      avg_price: 'Keskiarvo', save_vs_now: 'Halvempi kuin nyt'
     }
   };
 
   let lang = localStorage.getItem('ego-lang') || 'en';
   let theme = localStorage.getItem('ego-theme') || 'light';
-  let pricesToday = [];
+  let allPrices = [];      // today + tomorrow, sorted
   let hourAverages = [];
   let chartToday = null;
   let chartBest = null;
@@ -372,34 +286,27 @@
   function applyTheme() {
     document.body.setAttribute('data-theme', theme);
     document.getElementById('btn-theme').textContent = theme === 'light' ? '☀️' : '🌙';
-    document.querySelector('meta[name="theme-color"]').content =
-      theme === 'light' ? '#f8fafc' : '#0f172a';
+    document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f8fafc' : '#0f172a';
   }
 
   function toSnt(eur) { return eur / 10; }
-
   function getColor(snt) {
     if (snt <= GREEN_MAX) return 'green';
     if (snt <= YELLOW_MAX) return 'yellow';
     return 'red';
   }
-
   function getRec(snt) {
     const c = getColor(snt);
     if (c === 'green') return { text: t('use_now'), cls: 'rec-green' };
     if (c === 'yellow') return { text: t('use_if_needed'), cls: 'rec-yellow' };
     return { text: t('avoid'), cls: 'rec-red' };
   }
-
   function fmtTime(iso) {
     return new Date(iso).toLocaleTimeString(lang === 'fi' ? 'fi-FI' : 'en-GB', {
       hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Helsinki'
     });
   }
-
-  function fmtHour(h) {
-    return String(h).padStart(2, '0') + ':00';
-  }
+  function fmtHour(h) { return String(h).padStart(2, '0') + ':00'; }
 
   function cetDate(offset = 0) {
     const now = new Date();
@@ -408,7 +315,6 @@
     return cet.toISOString().slice(0, 10);
   }
 
-  // ========== API via your Worker ==========
   async function fetchDay(dateStr) {
     const url = `${PROXY}?date=${dateStr}&area=${AREA}`;
     const res = await fetch(url);
@@ -418,86 +324,94 @@
     return data.multiAreaEntries || [];
   }
 
-  // ========== FAST LOAD: today first, history later ==========
-  async function loadToday() {
+  // Find cheapest consecutive N hours (N*4 fifteen-min slots)
+  function findBestChargeWindow(slots, hours) {
+    const need = hours * 4; // 15-min slots
+    if (slots.length < need) return null;
+
+    let bestIdx = 0;
+    let bestAvg = Infinity;
+    for (let i = 0; i <= slots.length - need; i++) {
+      let sum = 0;
+      for (let j = 0; j < need; j++) sum += slots[i + j].snt;
+      const avg = sum / need;
+      if (avg < bestAvg) { bestAvg = avg; bestIdx = i; }
+    }
+    return {
+      start: slots[bestIdx].start,
+      end: slots[bestIdx + need - 1].end,
+      avgSnt: bestAvg,
+      slots: slots.slice(bestIdx, bestIdx + need)
+    };
+  }
+
+  async function loadMain() {
     const status = document.getElementById('status');
     status.textContent = t('loading');
 
     try {
-      const entries = await fetchDay(cetDate(0));
-      if (!entries.length) throw new Error('No data');
+      const [today, tomorrow] = await Promise.all([
+        fetchDay(cetDate(0)),
+        fetchDay(cetDate(1)).catch(() => [])
+      ]);
 
-      pricesToday = entries.map(e => ({
+      const map = e => ({
         start: e.deliveryStart,
         end: e.deliveryEnd,
         snt: toSnt(e.entryPerArea[AREA])
-      }));
+      });
+
+      allPrices = [...today.map(map), ...tomorrow.map(map)]
+        .sort((a, b) => new Date(a.start) - new Date(b.start));
+
+      if (!allPrices.length) throw new Error('No data');
 
       const now = new Date();
       status.textContent = `${t('updated')} ${now.toLocaleTimeString(lang === 'fi' ? 'fi-FI' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}`;
 
       renderNow();
-      renderToday();
-
-      // Load history in background (does not block UI)
+      renderCharge();
+      render24h();
       loadHistory();
     } catch (err) {
       console.error(err);
       status.textContent = t('error');
-      document.getElementById('now-content').innerHTML =
-        `<div class="error">${t('error')}</div>`;
+      document.getElementById('now-content').innerHTML = `<div class="error">${t('error')}</div>`;
     }
   }
 
   async function loadHistory() {
-    const status = document.getElementById('status');
-    const prev = status.textContent;
-    status.textContent = t('loading_history');
-
     try {
       const promises = [];
       for (let i = 1; i <= HISTORY_DAYS; i++) {
         promises.push(fetchDay(cetDate(-i)).catch(() => []));
       }
       const days = await Promise.all(promises);
-
       const buckets = Array.from({ length: 24 }, () => []);
       days.flat().forEach(e => {
         const d = new Date(e.deliveryStart);
-        const h = parseInt(d.toLocaleString('en-GB', {
-          hour: 'numeric', hour12: false, timeZone: 'Europe/Helsinki'
-        }), 10);
+        const h = parseInt(d.toLocaleString('en-GB', { hour: 'numeric', hour12: false, timeZone: 'Europe/Helsinki' }), 10);
         const snt = toSnt(e.entryPerArea[AREA]);
         if (!isNaN(h) && h >= 0 && h < 24) buckets[h].push(snt);
       });
-
       hourAverages = buckets.map((arr, hour) => ({
         hour,
-        avgSnt: arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null,
-        count: arr.length
+        avgSnt: arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null
       })).filter(x => x.avgSnt !== null);
-
       renderBest();
-      status.textContent = prev;
-    } catch (e) {
-      console.error(e);
-      status.textContent = prev;
-    }
+    } catch (e) { console.error(e); }
   }
 
-  // ========== RENDER ==========
   function renderNow() {
     const now = new Date();
-    let cur = pricesToday.find(p => now >= new Date(p.start) && now < new Date(p.end));
-    if (!cur) cur = pricesToday.find(p => new Date(p.start) > now) || pricesToday[pricesToday.length - 1];
+    let cur = allPrices.find(p => now >= new Date(p.start) && now < new Date(p.end));
+    if (!cur) cur = allPrices.find(p => new Date(p.start) > now) || allPrices[allPrices.length - 1];
 
     const snt = cur.snt;
     const color = getColor(snt);
     const rec = getRec(snt);
 
-    const alertEl = document.getElementById('alert');
-    if (color === 'green') alertEl.classList.add('show');
-    else alertEl.classList.remove('show');
+    document.getElementById('alert').classList.toggle('show', color === 'green');
 
     document.getElementById('now-content').innerHTML = `
       <div class="card" style="text-align:center">
@@ -511,10 +425,52 @@
     `;
   }
 
-  function renderToday() {
+  function renderCharge() {
+    const now = new Date();
+    const future = allPrices.filter(p => new Date(p.end) > now);
+
+    const window = findBestChargeWindow(future, CHARGE_HOURS);
+    if (!window) {
+      document.getElementById('charge-window').textContent = '–';
+      document.getElementById('charge-avg').textContent = '–';
+      document.getElementById('charge-save').textContent = '';
+      return;
+    }
+
+    document.getElementById('charge-window').textContent =
+      `${fmtTime(window.start)} – ${fmtTime(window.end)}`;
+    document.getElementById('charge-avg').textContent =
+      `${t('avg_price')}: ${window.avgSnt.toFixed(1)} snt/kWh`;
+
+    // compare to current
+    let cur = allPrices.find(p => now >= new Date(p.start) && now < new Date(p.end));
+    if (cur && cur.snt > window.avgSnt) {
+      const diff = (cur.snt - window.avgSnt).toFixed(1);
+      document.getElementById('charge-save').textContent =
+        `${t('save_vs_now')} ${diff} snt/kWh`;
+    } else {
+      document.getElementById('charge-save').textContent = '';
+    }
+
+    // list next cheap individual slots
+    const cheapest = [...future].sort((a, b) => a.snt - b.snt).slice(0, 8);
+    document.getElementById('charge-list').innerHTML = cheapest.map(p => {
+      const c = getColor(p.snt);
+      const inWindow = new Date(p.start) >= new Date(window.start) && new Date(p.end) <= new Date(window.end);
+      return `<div class="list-item ${c}${inWindow ? ' highlight' : ''}">
+        <span class="time">${fmtTime(p.start)} – ${fmtTime(p.end)}</span>
+        <span class="val">${p.snt.toFixed(1)} snt</span>
+      </div>`;
+    }).join('');
+  }
+
+  function render24h() {
+    const now = new Date();
+    const future = allPrices.filter(p => new Date(p.end) > now).slice(0, 96); // ~24h of 15-min
+
+    // Chart
     const ctx = document.getElementById('chart-today').getContext('2d');
     if (chartToday) chartToday.destroy();
-
     const isDark = theme === 'dark';
     const tick = isDark ? '#94a3b8' : '#64748b';
     const grid = isDark ? '#334155' : '#e2e8f0';
@@ -522,61 +478,54 @@
     chartToday = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: pricesToday.map(p => fmtTime(p.start)),
+        labels: future.map(p => fmtTime(p.start)),
         datasets: [{
-          data: pricesToday.map(p => p.snt),
-          backgroundColor: pricesToday.map(p => {
+          data: future.map(p => p.snt),
+          backgroundColor: future.map(p => {
             const c = getColor(p.snt);
             return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
           }),
-          borderRadius: 3,
+          borderRadius: 2,
           borderSkipped: false
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
+        responsive: true, maintainAspectRatio: false,
         plugins: {
           legend: { display: false },
           tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh' } }
         },
         scales: {
-          x: { ticks: { color: tick, maxTicksLimit: 8 }, grid: { display: false } },
-          y: {
-            ticks: { color: tick },
-            grid: { color: grid },
-            title: { display: true, text: 'snt/kWh', color: tick }
-          }
+          x: { ticks: { color: tick, maxTicksLimit: 10 }, grid: { display: false } },
+          y: { ticks: { color: tick }, grid: { color: grid }, title: { display: true, text: 'snt/kWh', color: tick } }
         }
       }
     });
 
-    const now = new Date();
-    const future = pricesToday
-      .filter(p => new Date(p.end) > now)
-      .sort((a, b) => a.snt - b.snt)
-      .slice(0, 8);
+    // Hourly averages for next 24h
+    const hourMap = {};
+    future.forEach(p => {
+      const d = new Date(p.start);
+      const key = d.toLocaleString('en-GB', { hour: '2-digit', hour12: false, timeZone: 'Europe/Helsinki' });
+      if (!hourMap[key]) hourMap[key] = [];
+      hourMap[key].push(p.snt);
+    });
 
-    const list = document.getElementById('cheap-list');
-    if (!future.length) {
-      list.innerHTML = `<div class="list-item"><span>${t('no_upcoming')}</span></div>`;
-      return;
-    }
-    list.innerHTML = future.map(p => {
-      const c = getColor(p.snt);
+    const hours = Object.keys(hourMap).sort().slice(0, 24);
+    document.getElementById('hourly-list').innerHTML = hours.map(h => {
+      const avg = hourMap[h].reduce((a, b) => a + b, 0) / hourMap[h].length;
+      const c = getColor(avg);
       return `<div class="list-item ${c}">
-        <span class="time">${fmtTime(p.start)} – ${fmtTime(p.end)}</span>
-        <span class="val">${p.snt.toFixed(1)} snt</span>
+        <span class="time">${h}:00 – ${(parseInt(h, 10) + 1) % 24}:00</span>
+        <span class="val">${avg.toFixed(1)} snt</span>
       </div>`;
     }).join('');
   }
 
   function renderBest() {
     if (!hourAverages.length) return;
-
     const ctx = document.getElementById('chart-best').getContext('2d');
     if (chartBest) chartBest.destroy();
-
     const isDark = theme === 'dark';
     const tick = isDark ? '#94a3b8' : '#64748b';
     const grid = isDark ? '#334155' : '#e2e8f0';
@@ -592,24 +541,15 @@
             const c = getColor(x.avgSnt);
             return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
           }),
-          borderRadius: 3,
-          borderSkipped: false
+          borderRadius: 3, borderSkipped: false
         }]
       },
       options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh (avg)' } }
-        },
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh (avg)' } } },
         scales: {
           x: { ticks: { color: tick, maxTicksLimit: 12 }, grid: { display: false } },
-          y: {
-            ticks: { color: tick },
-            grid: { color: grid },
-            title: { display: true, text: 'snt/kWh', color: tick }
-          }
+          y: { ticks: { color: tick }, grid: { color: grid }, title: { display: true, text: 'snt/kWh', color: tick } }
         }
       }
     });
@@ -624,15 +564,15 @@
     }).join('');
   }
 
-  // ========== EVENTS ==========
+  // Tabs
   document.querySelectorAll('.tab').forEach(tab => {
     tab.addEventListener('click', () => {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       tab.classList.add('active');
       const name = tab.dataset.tab;
-      document.getElementById('panel-now').classList.toggle('hidden', name !== 'now');
-      document.getElementById('panel-today').classList.toggle('hidden', name !== 'today');
-      document.getElementById('panel-best').classList.toggle('hidden', name !== 'best');
+      ['now', 'charge', 'today', 'best'].forEach(p => {
+        document.getElementById('panel-' + p).classList.toggle('hidden', p !== name);
+      });
     });
   });
 
@@ -640,28 +580,20 @@
     lang = lang === 'en' ? 'fi' : 'en';
     localStorage.setItem('ego-lang', lang);
     applyI18n();
-    if (pricesToday.length) {
-      renderNow();
-      renderToday();
-      if (hourAverages.length) renderBest();
-    }
+    if (allPrices.length) { renderNow(); renderCharge(); render24h(); if (hourAverages.length) renderBest(); }
   });
 
   document.getElementById('btn-theme').addEventListener('click', () => {
     theme = theme === 'light' ? 'dark' : 'light';
     localStorage.setItem('ego-theme', theme);
     applyTheme();
-    if (pricesToday.length) {
-      renderToday();
-      if (hourAverages.length) renderBest();
-    }
+    if (allPrices.length) { render24h(); if (hourAverages.length) renderBest(); }
   });
 
-  // ========== START ==========
   applyTheme();
   applyI18n();
-  loadToday();
-  setInterval(loadToday, REFRESH_MS);
+  loadMain();
+  setInterval(loadMain, REFRESH_MS);
 </script>
 </body>
 </html>
