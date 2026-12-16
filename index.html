@@ -176,7 +176,7 @@
 
   <!-- 24h -->
   <div id="panel-today" class="hidden">
-    <div class="chart-wrap"><canvas id="chart-today"></canvas></div>
+    <div class="chart-wrap" style="height:300px"><canvas id="chart-today"></canvas></div>
     <div class="legend">
       <span><span class="dot" style="background:var(--green)"></span><span data-i18n="cheap">Cheap</span></span>
       <span><span class="dot" style="background:var(--yellow)"></span><span data-i18n="medium">Medium</span></span>
@@ -522,23 +522,33 @@
     const tick = isDark ? '#94a3b8' : '#64748b';
     const grid = isDark ? '#334155' : '#e2e8f0';
 
+    const pointColors = hours24.map(h => {
+      const c = getColor(h.avgSnt);
+      return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
+    });
+
     chartToday = new Chart(ctx, {
-      type: 'bar',
+      type: 'line',
       data: {
         labels: hours24.map(h => h.label),
         datasets: [{
           data: hours24.map(h => h.avgSnt),
-          backgroundColor: hours24.map(h => {
-            const c = getColor(h.avgSnt);
-            return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
-          }),
-          borderRadius: 4,
-          borderSkipped: false
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.12)',
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: pointColors,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1.5
         }]
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
         plugins: {
           legend: { display: false },
           tooltip: {
@@ -553,13 +563,20 @@
         },
         scales: {
           x: {
-            ticks: { color: tick, maxRotation: 0, autoSkip: false, font: { size: 10 } },
+            ticks: {
+              color: tick,
+              maxRotation: 0,
+              autoSkip: true,
+              maxTicksLimit: 12,
+              font: { size: 11 }
+            },
             grid: { display: false }
           },
           y: {
             ticks: { color: tick },
             grid: { color: grid },
-            title: { display: true, text: 'snt/kWh', color: tick }
+            title: { display: true, text: 'snt/kWh', color: tick },
+            beginAtZero: false
           }
         }
       }
@@ -584,25 +601,48 @@
     const grid = isDark ? '#334155' : '#e2e8f0';
     const sorted = [...hourAverages].sort((a, b) => a.hour - b.hour);
 
+    const bestPointColors = sorted.map(x => {
+      const c = getColor(x.avgSnt);
+      return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
+    });
+
     chartBest = new Chart(ctx, {
-      type: 'bar',
+      type: 'line',
       data: {
         labels: sorted.map(x => fmtHour(x.hour)),
         datasets: [{
           data: sorted.map(x => x.avgSnt),
-          backgroundColor: sorted.map(x => {
-            const c = getColor(x.avgSnt);
-            return c === 'green' ? '#16a34a' : c === 'yellow' ? '#ca8a04' : '#dc2626';
-          }),
-          borderRadius: 3, borderSkipped: false
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.12)',
+          borderWidth: 2.5,
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4,
+          pointHoverRadius: 6,
+          pointBackgroundColor: bestPointColors,
+          pointBorderColor: '#fff',
+          pointBorderWidth: 1.5
         }]
       },
       options: {
-        responsive: true, maintainAspectRatio: false,
-        plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh (avg)' } } },
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: { display: false },
+          tooltip: { callbacks: { label: c => c.raw.toFixed(1) + ' snt/kWh (avg)' } }
+        },
         scales: {
-          x: { ticks: { color: tick, maxTicksLimit: 12 }, grid: { display: false } },
-          y: { ticks: { color: tick }, grid: { color: grid }, title: { display: true, text: 'snt/kWh', color: tick } }
+          x: {
+            ticks: { color: tick, maxTicksLimit: 12, maxRotation: 0, font: { size: 11 } },
+            grid: { display: false }
+          },
+          y: {
+            ticks: { color: tick },
+            grid: { color: grid },
+            title: { display: true, text: 'snt/kWh', color: tick },
+            beginAtZero: false
+          }
         }
       }
     });
