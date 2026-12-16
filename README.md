@@ -1,76 +1,95 @@
 # eGo – Smart electricity timing
 
-**See when electricity is cheap in Finland and save money.**
+**See when electricity is cheap in Finland and plan charging around it.**
 
 Live app: **[https://thekakodkar.github.io/ego/](https://thekakodkar.github.io/ego/)**
 
-eGo helps students and households use electricity at the right time — for EV charging, laundry, dishwashers, heating, and more.
+eGo helps students and households use electricity at the right time — EV charging, laundry, dishwashers, heating, and more.
 
 ---
 
 ## Features
 
-| Feature | Description |
-|--------|-------------|
-| **Now** | Current price in snt/kWh + clear recommendation (use / wait / avoid) |
-| **Charge** | Best **4 consecutive hours** to charge + cheapest upcoming slots |
-| **24h** | Full next 24 hours as hourly bars + list |
-| **Best times** | Typical cheap hours based on the last 7 days |
-| **Alert** | Big green banner when the price is low |
-| **Language** | English ↔ Finnish |
-| **Theme** | Light (default) ↔ Dark |
-| **Auto-refresh** | Updates every 3 minutes while the page is open |
+### Now
+- Current price in **snt/kWh** with green / yellow / red recommendation
+- Big alert when the price is cheap
+- **Tonight vs tomorrow** average summary
+- Helsinki weather + short tip (e.g. cold → preheat in a cheap window)
 
-Prices are shown in **snt/kWh** (without VAT) from the Nord Pool day-ahead market for Finland (`FI`).
+### Charge
+- Choose duration: **2 / 4 / 6 / 8 hours**
+- Optional **“Done by”** time (e.g. ready by 07:00)
+- Battery size (kWh) → **estimated cost in €**
+- Best consecutive window + savings vs charging now
+- Cheapest upcoming 15-minute slots, grouped by date
+
+### 24h
+- Line chart of the next 24 hours (today + tomorrow)
+- Hourly list with day headers so dates stay clear
+
+### Best
+- Typical cheap hours from the **last 7 days** (historical pattern)
+- Use this for habits; use **Charge** / **24h** for actual times today
+
+### Settings
+- Adjust green / yellow price thresholds
+- Enable **browser notifications** when the price turns green
+- Preferences saved on the device
+
+### Also
+- English ↔ Finnish
+- Light (default) ↔ dark theme
+- Auto-refresh every 3 minutes while the page is open
+
+Prices are **spot / day-ahead** for Finland (`FI`), without VAT or network fees.
 
 ---
 
-## How to use
+## Colour guide
 
-1. Open the app on your phone or laptop  
-2. Check the **Now** tab — is the price green?  
-3. Open **Charge** before plugging in your car or starting big appliances  
-4. Use **24h** to plan the rest of the day  
-5. Use **Best times** to learn the usual cheap hours
+| Colour | Default | Meaning |
+|--------|---------|---------|
+| Green | ≤ 6.0 snt/kWh | Good time to use electricity |
+| Yellow | ≤ 12.0 snt/kWh | OK if needed |
+| Red | above yellow | Avoid if possible |
 
-**Colour guide**
+Thresholds can be changed under **Settings**.
 
-- 🟢 Green ≤ 6.0 snt/kWh → good time to use electricity  
-- 🟡 Yellow ≤ 12.0 snt/kWh → ok if needed  
-- 🔴 Red → avoid if possible  
+---
 
-You can change these thresholds in the source code (`GREEN_MAX` / `YELLOW_MAX`).
+## How to use (quick)
+
+1. Open **Now** — is the price green? Check tonight vs tomorrow.
+2. Open **Charge** — set how many hours you need and when it must be finished.
+3. Start charging in that window (manually in your car app / wallbox).
+4. Use **24h** to plan the rest of the day.
+5. Use **Best** to learn which clock hours are usually cheapest.
+
+eGo does **not** control the car. It tells you *when* to charge; you start charging yourself.
 
 ---
 
 ## Tech
 
-- Single-page HTML/CSS/JS (no build step)
-- Chart.js for graphs
-- Nord Pool public day-ahead prices via a small Cloudflare Worker proxy (CORS)
-- Hosted on GitHub Pages
+- Single `index.html` (HTML / CSS / JS), no build step
+- [Chart.js](https://www.chartjs.org/) for graphs
+- Nord Pool day-ahead prices via a small **Cloudflare Worker** (CORS proxy)
+- Weather: [Open-Meteo](https://open-meteo.com/) (Helsinki)
+- Hosted on **GitHub Pages**
 
 ### Proxy
 
-Browser requests to Nord Pool are blocked by CORS, so the app uses a free Cloudflare Worker:
+Browsers cannot call Nord Pool’s API directly (CORS). The app uses:
 
-```
+```text
 https://ego.niraj-kakodkar.workers.dev
 ```
 
-The worker only forwards `date` + `area` to:
+which forwards:
 
-```
+```text
 https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices
 ```
-
----
-
-## Run / host yourself
-
-1. Fork or copy this repository  
-2. Enable **GitHub Pages** (Settings → Pages → Deploy from `main` / root)  
-3. Optional: deploy your own Cloudflare Worker (see worker code below) and update `PROXY` in `index.html`
 
 ### Minimal Cloudflare Worker
 
@@ -84,17 +103,22 @@ export default {
     if (!date) {
       return new Response(JSON.stringify({ error: 'Missing date' }), {
         status: 400,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+        }
       });
     }
 
-    const target = `https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices?date=${date}&market=DayAhead&deliveryArea=${area}&currency=EUR`;
+    const target =
+      `https://dataportal-api.nordpoolgroup.com/api/DayAheadPrices` +
+      `?date=${date}&market=DayAhead&deliveryArea=${area}&currency=EUR`;
 
     try {
       const res = await fetch(target, {
         headers: {
-          'Accept': 'application/json',
-          'Referer': 'https://www.nordpoolgroup.com/'
+          Accept: 'application/json',
+          Referer: 'https://www.nordpoolgroup.com/'
         }
       });
       const body = await res.text();
@@ -109,22 +133,42 @@ export default {
     } catch (e) {
       return new Response(JSON.stringify({ error: e.message }), {
         status: 502,
-        headers: { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*'
+        }
       });
     }
   }
 };
 ```
 
+If you fork the project, deploy your own worker and set `PROXY` at the top of `index.html`.
+
+---
+
+## Host it yourself
+
+1. Fork or copy this repository
+2. GitHub → **Settings → Pages** → Deploy from `main` / root
+3. Optional: your own Cloudflare Worker + update `PROXY`
+
+Site will be available at:
+
+```text
+https://YOUR-USERNAME.github.io/ego/
+```
+
 ---
 
 ## Disclaimer
 
-- Prices are **spot / day-ahead market prices** without VAT, transfer fees, or your supplier’s margin  
-- Historical “best times” are a **pattern**, not a guarantee  
-- Always check your own electricity contract and local rules  
+- Prices are market day-ahead prices **without** VAT, transfer fees, or supplier margin
+- Historical “Best” hours are a **pattern**, not a forecast for today
+- Always check your own contract and local rules
+- This app does not control vehicles or chargers
 
-Data source: [Nord Pool](https://www.nordpoolgroup.com/)
+Data: [Nord Pool](https://www.nordpoolgroup.com/) · Weather: [Open-Meteo](https://open-meteo.com/)
 
 ---
 
